@@ -9,10 +9,11 @@
 .ap-text{margin-top:7px;color:var(--muted);font-size:16.5px;line-height:1.42;text-wrap:pretty}.ap-text b{color:var(--ink);font-weight:600}
 .ap-body{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;margin-top:14px}.ap-body:empty{display:none}
 .ap-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px}
-/* Siguiente queda siempre a la vista */
-.is-song .ap-foot{position:sticky;z-index:2;bottom:-16px;margin:8px -18px -16px;padding:8px 18px 16px;background:linear-gradient(transparent,var(--paper) 22%)}
-.is-song.panel-side .ap-foot{bottom:-26px;margin:10px -26px -26px;padding:10px 26px 26px}
-.ap-back{height:48px;padding:0 6px;color:var(--muted);font-size:16px;font-weight:600}
+/* Atrás y Siguiente: arriba de la tarjeta en el celular (abajo los tapa la barra del navegador), al pie en la computadora */
+.is-song:not(.panel-side) .sheet{display:flex;flex-direction:column}.is-song:not(.panel-side) .sheet>*{flex:none}
+.is-song:not(.panel-side) .ap-foot{order:-1;position:sticky;z-index:2;top:-18px;margin:-18px -18px 0;padding:12px 12px 12px;background:linear-gradient(var(--paper) 82%,transparent)}
+.is-song.panel-side .ap-foot{position:sticky;z-index:2;background:linear-gradient(transparent,var(--paper) 22%);bottom:-26px;margin:10px -26px -26px;padding:10px 26px 26px}
+.ap-back{height:48px;padding:0 22px;border-radius:99px;background:var(--track);font-size:16px;font-weight:600}
 .ap-next{height:48px;margin-left:auto;padding:0 24px;border-radius:99px;background:var(--track);font-size:16px;font-weight:600;transition:background-color .35s,color .35s,transform .35s var(--spring)}.ap-next.ready{background:var(--blue);color:#fff}.ap-next.wide{width:100%;margin:0;height:52px}.ap-next:active,.ap-play:active,.ap-soft:active{transform:scale(.97)}
 .ap-play{display:flex;align-items:center;gap:11px;min-width:0;height:52px;padding:0 18px 0 8px;border-radius:99px;background:var(--track);font-size:16.5px;font-weight:600;text-align:left;transition:background-color .3s,color .3s,transform .35s var(--spring)}
 .ap-play svg{flex:none;width:36px;height:36px;padding:10.5px;border-radius:50%;background:var(--blue);fill:#fff;stroke:none}.ap-play span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -24,7 +25,7 @@
 .ap-styles button{padding:0 2px;font-size:15px!important}.ap-line .seg button{padding:0 13px}.ap-label{margin-top:6px;color:var(--muted);font-size:14px;font-weight:600}
 .ap-num{height:46px;padding:0 1px;min-width:138px}.ap-num strong{font-size:17px;font-weight:700;white-space:nowrap}.ap-num small{font-size:12.5px;font-weight:500;color:var(--muted)}
 .ap-soft{height:46px;padding:0 15px;border-radius:99px;background:var(--track);font-size:15px;font-weight:600;white-space:nowrap;transition:transform .35s var(--spring)}
-@media(max-height:700px) and (max-width:899px){.is-song .sheet{padding:14px 16px 12px}.is-song .sheet h2{font-size:22px}.ap-text{font-size:15.5px;margin-top:5px}.ap-body{margin-top:10px;gap:7px}.is-song:not(.panel-side) .ap-foot{bottom:-12px;margin:4px -16px -12px;padding:7px 16px 12px}.ap-play,.ap-two>button:not(.ap-play){height:48px}.ap-slots button{height:50px}}
+@media(max-height:700px) and (max-width:899px){.is-song .sheet{padding:14px 16px 12px}.is-song .sheet h2{font-size:22px}.ap-text{font-size:15.5px;margin-top:5px}.ap-body{margin-top:10px;gap:7px}.is-song:not(.panel-side) .ap-foot{top:-14px;margin:-14px -16px 0;padding:10px 10px 8px}.ap-play,.ap-two>button:not(.ap-play){height:48px}.ap-slots button{height:50px}}
 @media(max-width:374px){.ap-nums{flex-wrap:wrap}.ap-go .seg button{padding:0 9px;font-size:14px}.ap-go .ap-play{padding-right:12px;gap:8px}.ap-go .ap-play svg{width:32px;height:32px;padding:9px}}
 @media(min-width:1080px){#lessonBtn{font-size:21px}.is-song .sheet h2{font-size:30px}}
 @media(max-width:374px){.ap-two .ap-play{padding-right:10px;gap:8px;font-size:15px}.ap-two .ap-play svg{width:32px;height:32px;padding:9px}}
@@ -37,9 +38,6 @@
 .ap-dedos span{display:flex;align-items:baseline;justify-content:center;gap:5px;font-size:18px;font-weight:700;letter-spacing:-.04em}.ap-dedos small,.ap-slots small{font-size:12px;font-weight:600;letter-spacing:0;color:var(--muted)}
 .ap-dedos svg{display:block;overflow:hidden;width:100%;height:76px}.ap-dedos .diagram-string-number{display:none}.ap-dedos .at{background:var(--note);transform:scale(1.04)}html[data-theme=dark] .ap-dedos .at{background:#34457f}
 .ap-slots button{position:relative}.ap-slots small{position:absolute;left:8px;top:5px;color:inherit;opacity:.6}
-/* Mano derecha: flechas en su sitio dentro del compás */
-.ap-rasgueo{position:relative;height:58px;padding:0 0 0 7px;border-radius:17px;background:var(--track);overflow:hidden}.ap-rasgueo small{position:absolute;bottom:5px;width:20px;margin-left:-10px;text-align:center;font-size:12px;font-weight:600;color:var(--muted)}.ap-rasgueo i{position:absolute;top:21px;width:20px;height:24px;margin:-12px 0 0 -10px}.ap-rasgueo svg{width:20px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.ap-rasgueo.dedos i{width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--ink)}
-.ap-rasgueo b{position:absolute;left:0;top:0;bottom:0;width:100%;transform:translateX(-100%);background:var(--note);opacity:.75}html[data-theme=dark] .ap-rasgueo b{opacity:.25}@keyframes barrido{from{transform:translateX(-100%)}to{transform:none}}
 .ap-chips{display:grid;gap:7px}.ap-chips button{display:flex;align-items:center;gap:12px;height:50px;padding:0 14px 0 7px;border-radius:99px;background:var(--track);text-align:left;transition:background-color .3s,color .3s}.ap-chips svg{flex:none;width:36px;height:36px;padding:10.5px;border-radius:50%;background:var(--blue);fill:#fff;stroke:none}.ap-chips b{font-size:17px;font-weight:600;letter-spacing:-.02em;word-spacing:.35em}.ap-chips .si{background:var(--note);color:var(--on-note)}.ap-chips .si b{font-weight:700}
 .ap-two .ap-soft{height:46px}
 #letra{width:100%;min-height:88px;padding:13px 15px;border:0;border-radius:17px;background:var(--track);color:var(--ink);font:500 17px/1.45 var(--font-ui);resize:none;user-select:text;-webkit-user-select:text}#letra::placeholder,.ap-titulo::placeholder{color:var(--faint);opacity:1}
@@ -53,3 +51,8 @@
 .ap-fila{--v:var(--n1);display:grid;grid-template-columns:34px repeat(4,minmax(0,1fr));align-items:center;height:52px;padding:0 6px 0 8px;border-radius:17px;background:var(--track);text-align:center}.ap-fila.v2{--v:var(--n4)}.ap-fila i,.ap-orden button{font-style:normal;font-weight:700;background:var(--v);color:var(--on-note)}.ap-fila i{display:grid;place-items:center;width:32px;height:32px;border-radius:11px;font-size:15px}
 .ap-fila b{display:grid;place-items:center;height:40px;margin:0 2px;border-radius:12px;font-size:18px;font-weight:700;letter-spacing:-.03em;transition:background-color .2s,color .2s}.ap-fila .at{background:var(--blue);color:#fff}
 .ap-orden{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.ap-orden button{--v:var(--n1);height:44px;border-radius:14px;font-size:17px;transition:background-color .25s,color .25s,transform .35s var(--spring)}.ap-orden .v2{--v:var(--n4)}.ap-orden .at{background:var(--blue);color:#fff;transform:scale(1.07)}.ap-mm{display:flex;gap:6px}.ap-mm button{width:44px;height:44px;border-radius:14px;background:var(--track);font-size:21px;font-weight:500;line-height:1}.ap-mm button:disabled{opacity:.4}
+/* En el primer paso no hay Atrás: el título va al lado de Siguiente */
+.is-song:not(.panel-side) .uno .ap-foot{margin-bottom:-58px;background:none;pointer-events:none}.uno .ap-foot button{pointer-events:auto}.is-song:not(.panel-side) .uno h2{margin:-6px 130px 6px 0;line-height:48px}
+/* Celular echado: también arriba */
+@media(max-height:520px){.is-song.panel-side .sheet{display:flex;flex-direction:column;padding:18px 22px}.is-song.panel-side .sheet>*{flex:none}.is-song.panel-side .ap-foot{order:-1;top:-18px;bottom:auto;margin:-18px -22px 0;padding:12px 14px 10px;background:linear-gradient(var(--paper) 82%,transparent)}
+.is-song.panel-side .uno .ap-foot{margin-bottom:-56px;background:none;pointer-events:none}.is-song.panel-side .uno h2{margin:-6px 130px 2px 0;line-height:48px}}

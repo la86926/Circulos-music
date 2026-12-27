@@ -1,6 +1,6 @@
 /* Círculos Music · Canciones
    Con un círculo de cuatro acordes se arma una canción: se elige la nota, se cambia lo que no gusta,
-   se le pone ritmo y se alterna con otra vuelta. Todo queda guardado en el dispositivo. */
+   y se alterna con otra vuelta. Todo queda guardado en el dispositivo. */
 (()=>{
 'use strict';
 const {KEYSETS,MODES,PC,LATIN,QUALITY}=window.Teoria,B=window.Banda,U=window.Anillo.util,lib=()=>window.CirculosChords;
@@ -16,12 +16,13 @@ const CIRC={major:[0,5,1,4],minor:[0,5,2,6]};                                   
 const OTRAS={major:[[3,4,0,5],[5,3,0,4],[3,0,4,5]],minor:[[2,6,0,5],[5,6,0,2],[5,2,6,0]]};        // vueltas que empiezan por otro acorde
 const CAMBIOS={major:[[5,2,3],[3,5],[5,0],[1,5],[3,1,2],[3,0,2],[4]],minor:[[2,5],[3,5],[0,6],[5,0],[6,2],[3,2],[4,2]]};   // por cuáles se puede cambiar cada uno
 const ORDEN=[1,1,2,1,2];
-const nueva=()=>({mode:'major',pc:7,v1:null,v2:null,style:'pop',bpm:B.ESTILOS.pop.bpm,inst:'guitar',orden:ORDEN.slice(),letra:'',titulo:'',paso:0});
+const PASOS_N=5;
+const nueva=()=>({mode:'major',pc:7,v1:null,v2:null,orden:ORDEN.slice(),letra:'',titulo:'',paso:0});
 const lista4=a=>Array.isArray(a)&&a.length===4&&a.every(i=>Number.isInteger(i)&&i>=0&&i<7)?a:null;
 function limpia(o){const n=nueva();if(!o||typeof o!=='object')return n;
-  if(o.mode==='minor')n.mode='minor';if(Number.isInteger(o.pc)&&o.pc>=0&&o.pc<12)n.pc=o.pc;n.v1=lista4(o.v1);n.v2=lista4(o.v2);if(B.ESTILOS[o.style])n.style=o.style;
-  if(o.bpm>=40&&o.bpm<=200)n.bpm=Math.round(o.bpm);if(o.inst==='piano')n.inst='piano';if(Array.isArray(o.orden)){const p=o.orden.filter(x=>x===1||x===2).slice(0,12);if(p.length)n.orden=p;}
-  if(typeof o.letra==='string')n.letra=o.letra.slice(0,6000);if(typeof o.titulo==='string')n.titulo=o.titulo.slice(0,80);if(Number.isInteger(o.paso)&&o.paso>=0&&o.paso<6)n.paso=o.paso;return n;}
+  if(o.mode==='minor')n.mode='minor';if(Number.isInteger(o.pc)&&o.pc>=0&&o.pc<12)n.pc=o.pc;n.v1=lista4(o.v1);n.v2=lista4(o.v2);
+  if(Array.isArray(o.orden)){const p=o.orden.filter(x=>x===1||x===2).slice(0,12);if(p.length)n.orden=p;}
+  if(typeof o.letra==='string')n.letra=o.letra.slice(0,6000);if(typeof o.titulo==='string')n.titulo=o.titulo.slice(0,80);if(Number.isInteger(o.paso)&&o.paso>=0&&o.paso<PASOS_N)n.paso=o.paso;return n;}
 let X=limpia(read('circulos-cancion',null));
 const keep=()=>write('circulos-cancion',X);
 const ks=()=>KEYSETS[X.mode].find(k=>PC[k.tonic]===X.pc);
@@ -61,7 +62,7 @@ function paint(){
   if(el.hub._h!==h){el.hub._h=h;el.hub.innerHTML=h;el.hub.classList.remove('in');void el.hub.offsetWidth;el.hub.classList.add('in');}
   vis.poke();
 }
-const sel=i=>{S.sel=i;paint();},hear=i=>B.acorde(chord(i),X.inst);
+const sel=i=>{S.sel=i;paint();},hear=i=>B.acorde(chord(i),'guitar');
 let onPick=null;
 (()=>{
   let drag=null,tapped=0;const at=e=>{const dx=e.clientX-place.x,dy=e.clientY-place.y,r=Math.hypot(dx,dy)/place.L;return r>.76&&r<1.52?Math.round(((Math.atan2(dy,dx)+TAU/4+TAU)%TAU)/(TAU/7))%7:-1;};
@@ -85,12 +86,6 @@ let acts={},sonando='';
 const play=(id,label,v='')=>{const on=B.on&&sonando===id+v;return `<button type="button" class="ap-play${on?' on':''}" data-a="${id}" data-v="${v}" data-t="${label}">${on?I.stop:I.play}<span>${on?'Parar':label}</span></button>`;};
 const cuadros=(l,{pick=-1,a='slot'}={})=>`<div class="ap-slots" data-l>${[0,1,2,3].map(k=>{const i=l[k],f=i!==undefined;return `<button type="button" data-a="${a}" data-v="${k}" class="${f?'full':''}${k===S.at?' at':''}${k===pick?' pick':''}"${f?` style="--c:var(--n${i})" aria-label="${k+1}, ${say(i)}"`:` aria-label="${k+1}, vacío"`}><small>${k+1}</small>${f?sym(i):''}</button>`;}).join('')}</div>`;
 const marca=k=>el.panel.querySelectorAll('[data-l]>button').forEach((b,j)=>b.classList.toggle('at',j===k));
-const ritmos=()=>`<div class="seg seg-wide ap-styles" role="group" aria-label="Ritmo">${Object.entries(B.ESTILOS).map(([k,e])=>`<button type="button" data-a="st" data-v="${k}" class="${k===X.style?'active':''}">${e.n}</button>`).join('')}</div>`;
-const inst=()=>`<div class="seg" role="group" aria-label="Instrumento"><button type="button" data-a="inst" data-v="guitar" class="${X.inst==='guitar'?'active':''}">Guitarra</button><button type="button" data-a="inst" data-v="piano" class="${X.inst==='piano'?'active':''}">Piano</button></div>`;
-const vel=()=>`<div class="ap-num" role="group" aria-label="Velocidad"><button type="button" data-a="bpm" data-v="-4" aria-label="Más lento">−</button><strong>${X.bpm}</strong><button type="button" data-a="bpm" data-v="4" aria-label="Más rápido">+</button></div>`;
-/* Cómo va la mano derecha en un compás */
-const rasgueo=()=>{const E=B.ESTILOS[X.style],p=E.arp?[0,2,4,6,8,10,12,14]:E.a;return `<div class="ap-rasgueo${E.arp?' dedos':''}" role="img" aria-label="${E.arp?'Cuerda por cuerda':`Rasgueo: ${p.map(s=>s%4===2?'arriba':'abajo').join(', ')}`}"><b></b>${p.map(s=>`<i style="left:${(s+.5)/16*100}%">${E.arp?'':s%4===2?I.up:I.down}</i>`).join('')}${[1,2,3,4].map(n=>`<small style="left:${((n-1)*4+.5)/16*100}%">${n}</small>`).join('')}</div>`;};
-const barrido=()=>{const b=el.panel.querySelector('.ap-rasgueo b');if(b&&!reduced.matches){b.style.animation='none';void b.offsetWidth;b.style.animation=`barrido ${B.compas()}s linear`;}};
 /* Dónde van los dedos */
 const FAM={major:'mayor',minor:'m',diminished:'dim',seven:'7'};
 const dibujo=i=>{const c=chord(i),e=lib()?.find(c.pc,FAM[c.q]),d=e&&lib().mini(e);if(!d)return null;
@@ -105,16 +100,12 @@ el.panel.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)
 function toca(id,partes,{loop=true,onBar,drums=true}={}){
   if(B.on&&sonando===id){B.stop();return;}
   B.stop();sonando=id;const seq=partes.flatMap(x=>x.l.map((i,k)=>({...chord(i),k,x})));
-  B.play(seq,{style:X.style,inst:X.inst,bpm:X.bpm,loop,drums,onBar(_,c){S.at=c.k;S.sel=c.i;if(onBar)onBar(c);paint();marca(c.k);barrido();},onStop(){sonando='';S.at=-1;pinta();paint();}});
+  B.play(seq,{style:'pop',inst:'guitar',loop,drums,onBar(_,c){S.at=c.k;S.sel=c.i;if(onBar)onBar(c);paint();marca(c.k);},onStop(){sonando='';S.at=-1;pinta();paint();}});
   pinta();
 }
-const sigue=()=>{if(B.on)B.set({bpm:X.bpm,style:X.style,inst:X.inst});};
 const comunes={
-  st(v){X.style=v;X.bpm=B.ESTILOS[v].bpm;keep();sigue();if(!B.on)acts.p?.('');else pinta();},
-  inst(v){X.inst=v;keep();sigue();if(!B.on&&S.sel>=0)hear(S.sel);pinta();},
-  bpm(v){X.bpm=Math.min(200,Math.max(40,X.bpm+Number(v)));keep();sigue();pinta();},
   slot(v){v=Number(v);const i=P().ver?.()[v];if(i!==undefined&&!B.on){sel(i);hear(i);}},
-  dedo(v){const i=P().ver()[Number(v)],d=dibujo(i);B.stop();sel(i);if(d&&X.inst==='guitar')lib().strum(d.e,d.i);else hear(i);}
+  dedo(v){const i=P().ver()[Number(v)],d=dibujo(i);B.stop();sel(i);if(d)lib().strum(d.e,d.i);else hear(i);}
 };
 
 /* ═════════ Los pasos ═════════ */
@@ -125,7 +116,7 @@ const PASOS=[
     monta(){const f=window.Notas($('notas'),$('modo'),{name:pc=>note(KEYSETS[X.mode].find(k=>PC[k.tonic]===pc).tonic),pick:pc=>pon(pc,X.mode),mode:m=>pon(X.pc,m)});
       const pon=(pc,m)=>{if(m!==X.mode)X.v1=X.v2=null;X.pc=pc;X.mode=m;keep();S.orden=v1();S.sel=0;f(pc,m);el.panel.querySelector('.ap-text').textContent=P().texto();paint();hear(0);};f(X.pc,X.mode);},
     entra(){S.orden=v1();S.sel=0;S.slide=true;onPick=escucha;}},
-  {n:'Círculo',titulo:()=>`El círculo de ${keyName()}`,texto(){return this.ok?'Repite esos cuatro y ya puedes acompañar muchas canciones.':'Son cuatro acordes. Tócalos siguiendo los números y, después del 4, vuelve al 1.';},ver:()=>v1(),
+  {n:'Círculo',titulo:()=>`El círculo de ${keyName()}`,texto(){return this.ok?'Dale cuatro golpes del pie a cada acorde y repite. Así se acompañan muchas canciones.':'Son cuatro acordes. Tócalos siguiendo los números y, después del 4, vuelve al 1.';},ver:()=>v1(),
     cuerpo(){return digitos(v1())+play('p','Escuchar cómo suena');},
     entra(){const me=this;me.ok=false;let k=0;S.orden=v1();S.sel=-1;guide(v1()[0]);acts.p=()=>{guide(null);toca('p',[{l:v1()}],{drums:false});};
       onPick=i=>{escucha(i);const l=v1();if(i===l[k%4])k++;else if(i===l[0])k=1;else return;S.at=(k-1)%4;marca(S.at);guide(k<5?l[k%4]:null);if(k===5&&!me.ok){me.ok=true;brilla();pinta();}};}},
@@ -137,9 +128,6 @@ const PASOS=[
       acts.slot=v=>{v=Number(v);S.pick=S.pick===v?-1:v;marcas();if(!B.on){sel(v1()[v]);if(S.pick>=0)hear(v1()[v]);}paint();pinta();};
       acts.p=()=>toca('p',[{l:v1()}]);acts.base=()=>{S.pick=-1;pon(null);};
       onPick=i=>{if(S.pick<0){if(!B.on)escucha(i);return;}const l=v1().slice();l[S.pick]=i;S.sel=i;if(!B.on)hear(i);pon(l);};}},
-  {n:'Ritmo',titulo:'Ponle ritmo',texto:'Cada acorde dura cuatro golpes del pie. Prueba los ritmos y quédate con uno.',ver:()=>v1(),
-    cuerpo(){return ritmos()+(X.inst==='guitar'?rasgueo():'')+`<div class="ap-line ap-go">${play('p','Escuchar')}${vel()}</div>${inst().replace('class="seg"','class="seg seg-wide"')}`;},
-    entra(){S.orden=v1();acts.p=()=>toca('p',[{l:v1()}]);onPick=escucha;}},
   {n:'Otra vuelta',titulo:'Arma otra vuelta',texto:'Para que no suene siempre igual, alterna con una que empiece en otro acorde. Escoge una o toca cuatro en la rueda.',ver:()=>v2(),
     cuerpo(){return `${this.mia?cuadros(this.mia):''}<div class="ap-chips">${OTRAS[X.mode].map((l,k)=>{const on=B.on&&sonando==='c'+k;return `<button type="button" data-a="c" data-v="${k}" class="${!this.mia&&String(v2())===String(l)?'si':''}">${on?I.stop:I.play}<b>${l.map(sym).join(' ')}</b></button>`;}).join('')}</div>${play('ec','Escuchar las dos seguidas')}`;},
     entra(){const me=this;me.mia=X.v2&&!OTRAS[X.mode].some(l=>String(l)===String(X.v2))?X.v2.slice():null;S.orden=v2();S.sel=v2()[0];
@@ -162,7 +150,7 @@ const PASOS=[
       const pon=()=>{B.stop();S.parte=-1;keep();pinta();};
       acts.cambia=v=>{v=Number(v);X.orden[v]=X.orden[v]===1?2:1;S.orden=vuelta(X.orden[v]);S.sel=S.orden[0];pon();paint();};acts.mas=()=>{if(X.orden.length<12)X.orden.push(X.orden[X.orden.length-1]===1?2:1);pon();};acts.menos=()=>{if(X.orden.length>1)X.orden.pop();pon();};
       let seguro=0;acts.otra=(v,b)=>{if(Date.now()-seguro>4000){seguro=Date.now();b.textContent='¿Borrar esta?';setTimeout(()=>{if(b.isConnected)b.textContent='Empezar otra';},4000);return;}B.stop();X=nueva();keep();ir(0);};
-      acts.copia=async()=>{const t=[X.titulo||'Sin nombre',`Círculo de ${keyName()}, ${B.ESTILOS[X.style].n}, ${X.bpm} golpes por minuto`,'',`Vuelta 1: ${v1().map(sym).join('  ')}`,`Vuelta 2: ${v2().map(sym).join('  ')}`,`Orden: ${X.orden.join(' ')}`,...(X.letra.trim()?['',X.letra.trim()]:[])].join('\n');
+      acts.copia=async()=>{const t=[X.titulo||'Sin nombre',`Círculo de ${keyName()}`,'',`Vuelta 1: ${v1().map(sym).join('  ')}`,`Vuelta 2: ${v2().map(sym).join('  ')}`,`Orden: ${X.orden.join(' ')}`,...(X.letra.trim()?['',X.letra.trim()]:[])].join('\n');
         let ok=false;try{await navigator.clipboard.writeText(t);ok=true;}catch(e){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{ok=document.execCommand('copy');}catch(x){}a.remove();}window.CirculosShell?.toast?.(ok?'Canción copiada':'No se pudo copiar');};}}
 ];
 const fila=(n,k=-1)=>el.panel.querySelectorAll('.ap-fila').forEach(f=>{const on=B.on&&Number(f.dataset.f)===n;f.classList.toggle('on',on);[...f.querySelectorAll('b')].forEach((b,j)=>b.classList.toggle('at',on&&j===(k<0?S.at:k)));});
@@ -175,7 +163,7 @@ function pinta(){
     const b=el.panel.querySelector('.ap-play');if(b){const h=document.createElement('div');h.innerHTML=play(b.dataset.a,b.dataset.t,b.dataset.v);b.className=h.firstChild.className;b.innerHTML=h.firstChild.innerHTML;}if(!B.on)fila(0);return;}
   el.panel.innerHTML=`${t?`<h2>${t}</h2>`:''}${x?`<p class="ap-text">${x}</p>`:''}<div class="ap-body">${p.cuerpo?.()||''}</div>
     <div class="ap-foot"><button type="button" class="ap-back" data-a="atras"${paso?'':' hidden'}>Atrás</button>${p.fin?'':`<button type="button" class="ap-next ready" data-a="sigue">${paso===n-1?'Ver la canción':'Siguiente'}</button>`}</div>`;
-  el.panel.scrollTop=y;p.monta?.();
+  el.panel.classList.toggle('uno',!paso);el.panel.scrollTop=y;p.monta?.();
 }
 el.pasos.innerHTML=PASOS.map((p,i)=>`<button type="button" data-p="${i}" aria-label="${i+1}, ${p.n}"><i></i></button>`).join('');
 el.pasos.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b&&Number(b.dataset.p)!==paso)ir(Number(b.dataset.p));});
