@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es" data-base="../">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#e3eeff"><meta name="robots" content="noindex">
+<title>Halo D · Círculos Music</title>
+<link rel="icon" href="../nuevo3/icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="base.css?v=2">
+<style>
+@font-face{font-family:"Space Grotesk";src:url(fonts/space-grotesk-latin-wght-normal.woff2) format("woff2");font-weight:300 700}
+:root{--font:"Space Grotesk";--bg:#e3eeff;--ink:#0e1838;--on-ink:#fff;--dark:#0e1838;--chip:rgba(255,255,255,.62);--panel:rgba(247,250,255,.88);--c1:#8ab4ff;--c2:#d5ccff;--h2w:700;--cy:45dvh;--R:min(31vw,20dvh)}
+body{background:radial-gradient(110% 80% at 50% 45%,#f3f8ff,transparent 70%),#dfebff}
+#vis{mix-blend-mode:multiply}
+#actual{position:fixed;left:0;right:0;top:var(--cy);transform:translateY(-50%);display:grid;justify-items:center;gap:6px;pointer-events:none}
+#actual strong{font-size:calc(var(--R)*min(.92,2.1/var(--n,1)));font-weight:700;letter-spacing:-.075em;line-height:.9}
+#actual span{font-size:18px;font-weight:600;opacity:.75}
+#actual.in strong{animation:in .7s cubic-bezier(.16,1,.3,1)}@keyframes in{from{transform:scale(.72);opacity:0}}
+#acordes button{position:fixed;left:50%;top:var(--cy);width:56px;height:56px;margin:-28px;display:grid;place-items:center;--a:calc(var(--i)*51.4286deg - 90deg);transform:translate(calc(cos(var(--a))*min(var(--R)*1.46,50vw - 30px)),calc(sin(var(--a))*var(--R)*1.62));font-size:20px;font-weight:650;transition:color .3s}
+#acordes b{font-weight:inherit;transition:transform .5s cubic-bezier(.34,1.5,.64,1)}
+#acordes .on{color:#1c4fe0}#acordes .on b{transform:scale(1.28);font-weight:700}
+@media(hover:hover){#acordes button:hover b{transform:scale(1.25)}}
+@media(max-width:899px){.with-panel{--h:calc(100dvh - var(--ph,330px) - 72px);--cy:calc(60px + var(--h)/2);--R:min(26vw,(var(--h)/2 - 20px)/1.66)}#actual,#acordes button{transition:top .6s cubic-bezier(.16,1,.3,1),transform .6s cubic-bezier(.16,1,.3,1),color .3s}}
+@media(min-width:900px){:root{--cy:49.5dvh;--R:min(20vw,23.5dvh)}#acordes button{width:84px;height:84px;margin:-42px;font-size:clamp(24px,2.1vw,34px)}#actual span{font-size:24px}
+  #vis,#actual,#acordes{transition:translate .7s cubic-bezier(.16,1,.3,1)}.with-panel #actual,.with-panel #acordes{translate:-15vw 0}}
+</style>
+</head>
+<body>
+<h1 class="sr">Círculos de acordes para guitarra y piano</h1>
+<canvas id="vis" aria-hidden="true"></canvas>
+<button id="menu" type="button"></button>
+<div id="tonal" role="group" aria-label="Tonalidad"></div>
+<div id="actual" aria-live="polite"></div>
+<div id="acordes" role="group" aria-label="Los siete acordes"></div>
+<div id="ver" role="group" aria-label="Ver cómo se toca"></div>
+<script src="../nuevo3/piano-sound.js"></script>
+<script src="../nuevo3/guitarra.js"></script>
+<script src="motor.js?v=3"></script>
+<script>
+/* Un halo de hilos: la cinta se ondula con la proporción real de las tres notas del acorde */
+const VS=`attribute vec2 a;uniform vec2 C,Z;uniform float R,T0,E,M,P,K;uniform vec3 A,B;varying vec3 k;varying float w;
+vec3 pal(float x){x=fract(x);vec3 a=vec3(0.500,0.800,1.000),b=vec3(0.360,0.550,1.000),c=vec3(0.660,0.600,1.000),d=vec3(1.000,0.450,0.800);return x<.3?mix(a,b,x/.3):x<.56?mix(b,c,(x-.3)/.26):x<.68?mix(c,d,(x-.56)/.12):x<.8?mix(d,c,(x-.68)/.12):mix(c,a,(x-.8)/.2);}
+float on(vec3 n,float t){vec3 q=vec3(sin(n.x*t+T0*.5),sin(n.y*t-T0*.38),sin(n.z*t+T0*.27));float s=(q.x+q.y+q.z)/3.;return s*s*.62+.30*pow(abs(q.x*q.y),2.);}
+void main(){float id=floor(a.y*839.+.5),ba=floor(id/8.),t=(ba+.5)/105.*6.2831853,f=mix(on(A,t),on(B,t),M),g=.5+.5*sin(ba*2.4+T0*1.1);
+ float h=.05+min(.35,f*(.46+.6*E))*(.72+.28*g),r=K<.5?mix(1.,1.+h,a.x):mix(.965,.965-h*.42,a.x);
+ t+=(mod(id,8.)/7.-.5)*.0365;vec2 p=C+R*r*vec2(cos(t),sin(t));gl_Position=vec4(p/Z*2.-1.,0.,1.);k=pal(a.y*2.+P+.06*T0+.2*K);w=mix(1.,.72,a.x)*(K<.5?1.:.42);}`;
+const FS=`precision mediump float;varying vec3 k;varying float w;void main(){gl_FragColor=vec4(mix(vec3(1.),k,w),1.);}`;
+const cv=document.getElementById('vis'),h=Hilos(cv,VS,FS,{filas:840,puntos:2,claro:true,capas:2});
+let T=0,E=0,M=1,A=[4,5,6],B=[4,5,6],P=0,Pt=0,pos=null;
+document.addEventListener('idea:chord',e=>{const r=e.detail.c.ratio;if(r+''!==B+''){A=B;B=r;M=0;}Pt=e.detail.c.i*.06;});
+document.addEventListener('idea:hit',e=>{E=Math.min(1.1,E+(e.detail.soft?.5:.95));});
+h&&Reloj(dt=>{T+=dt*(1+2.2*E);E*=Math.exp(-dt*1.5);M=Math.min(1,M+dt*2.2);P+=(Pt-P)*Math.min(1,dt*3);
+  const o=document.getElementById('actual').getBoundingClientRect(),q=h.q,cs=getComputedStyle(document.body),bt=document.querySelector('#acordes button').getBoundingClientRect();
+  const cx=o.left+o.width/2,cy=o.top+o.height/2,R=(cy-(bt.top+bt.height/2))/1.62;
+  h.draw((g,u)=>{g.uniform2f(u('C'),cx*q,cv.height-cy*q);g.uniform2f(u('Z'),cv.width,cv.height);g.uniform1f(u('R'),R*q);g.uniform1f(u('T0'),T);g.uniform1f(u('E'),E);g.uniform1f(u('M'),M*M*(3-2*M));g.uniform1f(u('P'),P);g.uniform3fv(u('A'),A);g.uniform3fv(u('B'),B);});});
+Idea.start();
+</script>
+</body>
+</html>

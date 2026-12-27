@@ -114,7 +114,7 @@ window.Hilos=(cv,vs,fs,{filas,puntos,claro,capas=1})=>{
   const U={},u=n=>U[n]??(U[n]=gl.getUniformLocation(p,n));let q=1;
   const size=()=>{q=Math.min(2,devicePixelRatio||1);cv.width=Math.round(cv.clientWidth*q);cv.height=Math.round(cv.clientHeight*q);gl.viewport(0,0,cv.width,cv.height);};
   size();new ResizeObserver(size).observe(cv);
-  return{gl,u,get q(){return q;},draw(set){claro?gl.clearColor(1,1,1,1):gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);set(gl,u);for(let k=capas-1;k>=0;k--){if(capas>1)gl.uniform1f(u('K'),k);for(let i=0;i<filas;i++)gl.drawArrays(gl.LINE_STRIP,i*puntos,puntos);}}};
+  return{gl,u,get q(){return q;},draw(set){claro?gl.clearColor(1,1,1,1):gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);set(gl,u);for(let k=capas-1;k>=0;k--){if(capas>1)gl.uniform1f(u('K'),k);if(puntos===2)gl.drawArrays(gl.LINES,0,filas*2);else for(let i=0;i<filas;i++)gl.drawArrays(gl.LINE_STRIP,i*puntos,puntos);}}};
 };
 /* Reloj común: corre solo si la página está a la vista; con movimiento reducido dibuja un cuadro por cambio */
 window.Reloj=f=>{
