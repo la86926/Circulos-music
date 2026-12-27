@@ -1,0 +1,31 @@
+{
+  "name": "Círculos Music B",
+  "short_name": "Círculos B",
+  "description": "Gira la rueda de las 12 tonalidades, escucha sus 7 acordes y tócalos en guitarra y piano.",
+  "lang": "es",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ff4d3d",
+  "theme_color": "#ff4d3d",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

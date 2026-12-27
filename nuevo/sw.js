@@ -2,7 +2,8 @@
    Guarda la web en el dispositivo para que abra aunque no haya conexión.
    Páginas: primero la red (siempre lo más nuevo) y, sin conexión, la copia guardada.
    Archivos: la copia guardada al instante y se actualiza en segundo plano. */
-const VERSION='circulos-v2-1';
+const PREFIX='circulos-a-';
+const VERSION=PREFIX+'2';
 const BASE=self.location.pathname.includes('/nuevo/')?'../':'';
 const CORE=[
   './','index.html','acordes.html','favoritos.html','mi-id.html','manifest.webmanifest',
@@ -29,7 +30,7 @@ self.addEventListener('install',event=>{
 self.addEventListener('activate',event=>{
   event.waitUntil((async()=>{
     const keys=await caches.keys();
-    await Promise.all(keys.filter(k=>k!==VERSION).map(k=>caches.delete(k)));
+    await Promise.all(keys.filter(k=>k.startsWith(PREFIX)&&k!==VERSION).map(k=>caches.delete(k)));
     await self.clients.claim();
   })());
 });

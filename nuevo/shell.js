@@ -3,7 +3,7 @@
    sin zoom; animaciones de entrada; cursor; introducción; aviso breve; modo sin internet e instalar. */
 (()=>{
 'use strict';
-const VERSION='2.0.0';
+const VERSION='2.0.1';
 const root=document.documentElement,media=matchMedia('(prefers-color-scheme: dark)');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const fine=matchMedia('(hover: hover) and (pointer: fine)');
@@ -67,7 +67,7 @@ function buildFooter(){
   if(document.querySelector('.site-foot')||document.body.dataset.foot==='no')return;
   const f=document.createElement('footer');f.className='site-foot';
   f.innerHTML=`<div class="site-foot-in">
-      <div><p class="site-foot-big" data-split>La armonía, <em>en círculos.</em></p></div>
+      <div><p class="site-foot-big" data-split>La armonía, <em>en círculos</em></p></div>
       <div><h3>Secciones</h3><ul><li><a href="index.html">Círculos</a></li><li><a href="acordes.html">Acordes</a></li><li><a href="favoritos.html">Favoritos</a></li><li><a href="mi-id.html">Mi ID</a></li></ul></div>
       <div><h3>Créditos</h3><ul><li><span>Sonido de piano: Salamander Grand Piano V3, de Alexander Holm (CC BY 3.0)</span></li><li><span>Tipografías: Fraunces e Inter</span></li></ul></div>
     </div>
@@ -144,7 +144,7 @@ function addMenuItem({id,icon,title,subtitle,onClick,before}){
     const y=scrollY;
     h.classList.toggle('scrolled',y>8);
     const down=y>lastY+4,up=y<lastY-4;
-    if(down&&y>420&&!document.body.classList.contains('menu-open'))h.classList.add('is-hidden');
+    if(down&&y>420&&!h.classList.contains('show-song')&&!document.body.classList.contains('menu-open'))h.classList.add('is-hidden');
     else if(up||y<120)h.classList.remove('is-hidden');
     if(down||up)lastY=y;
     ticking=false;

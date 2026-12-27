@@ -127,7 +127,7 @@ function ensureData(){
     return data;
   }).catch(error=>{
     state.promise=null;
-    const grid=$('chordCatalogGrid');if(grid)grid.innerHTML='<div class="library-error"><strong>No se pudo abrir la biblioteca.</strong><span>Recarga la página para intentarlo de nuevo.</span></div>';
+    const grid=$('chordCatalogGrid');if(grid)grid.innerHTML='<div class="library-error"><strong>No se pudo abrir la biblioteca</strong><span>Recarga la página para intentarlo de nuevo.</span></div>';
     console.error('Círculos Music: biblioteca de acordes',error);throw error;
   }).finally(()=>setLoading(false));
   return state.promise;

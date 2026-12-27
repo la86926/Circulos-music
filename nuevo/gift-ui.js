@@ -183,9 +183,9 @@
         </button>
         <img class="gift-portal-icon" src="regalo-640.webp" alt="" width="170" height="198">
         <p class="gift-portal-kicker">Un regalo musical para ti</p>
-        <h2 class="gift-portal-title" id="giftPortalTitle">Hecho para compartir la música.</h2>
+        <h2 class="gift-portal-title" id="giftPortalTitle">Hecho para compartir la música</h2>
         <p class="gift-portal-message">Todo lo que encuentras aquí fue preparado con dedicación para que explorar los acordes sea sencillo, claro y especial.</p>
-        <p class="gift-portal-signature">Con cariño, para quien ama la música.</p>
+        <p class="gift-portal-signature">Con cariño, para quien ama la música</p>
       </section>
     `;
     document.body.appendChild(portal);
@@ -315,7 +315,7 @@
           <img src="regalo-320.webp" alt="">
           <span class="copy">
             <strong>Un regalo para ti</strong>
-            <small>Un mensaje especial para ti.</small>
+            <small>Un mensaje especial para ti</small>
           </span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
         </button>

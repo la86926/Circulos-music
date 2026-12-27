@@ -19,7 +19,7 @@ function render(){
     if(!entry)return;
     host.innerHTML=lib.positionCardsHtml(entry);
     host.querySelectorAll('.chord-position-card').forEach((card,i)=>card.style.setProperty('--i',i));
-  }).catch(()=>{host.innerHTML='<div class="library-error"><strong>No se pudieron cargar las posiciones.</strong><span>Recarga la página para intentarlo de nuevo.</span></div>';});
+  }).catch(()=>{host.innerHTML='<div class="library-error"><strong>No se pudieron cargar las posiciones</strong><span>Recarga la página para intentarlo de nuevo.</span></div>';});
 }
 document.addEventListener('circulos:chord',render);
 render();

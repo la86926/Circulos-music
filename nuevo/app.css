@@ -566,7 +566,7 @@ html[data-theme=dark] .black-key.pk-root{color:#14110d}
 .chord-empty strong,.library-error strong{color:var(--text);font-size:17px}
 
 /* ════════════════ Biblioteca de acordes ════════════════ */
-.lib-tools{display:grid;gap:18px;margin-bottom:clamp(26px,4vw,44px)}
+.lib-tools{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-bottom:clamp(26px,4vw,44px)}
 .lib-tools-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .lib-tools .chord-search{max-width:640px;flex:1 1 320px}
 .chord-root-scroller{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;margin:0 -2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}

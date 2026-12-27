@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light" data-base="../">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#ff4d3d">
+<title>Círculos Music · Círculos de acordes para guitarra y piano</title>
+<meta name="description" content="Gira el círculo de las 12 tonalidades, toca sus 7 acordes y aprende a tocarlos en guitarra y piano">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Círculos Music">
+<meta property="og:title" content="Círculos de acordes para guitarra y piano">
+<meta property="og:description" content="Gira el círculo de las 12 tonalidades y toca sus 7 acordes en guitarra y piano">
+<meta property="og:image" content="https://la86926.github.io/Circulos-music/nuevo2/og-image.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- Sonido de piano: Salamander Grand Piano V3, de Alexander Holm (CC BY 3.0). Detalles en sounds/piano/CREDITS.txt -->
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css?v=1">
+<link rel="stylesheet" href="tutorial.css?v=1">
+</head>
+<body>
+<script src="shell.js?v=1"></script>
+<main id="contenido">
+<div id="circlesView">
+
+  <section class="stage is-field" id="estudio" data-band="field" aria-labelledby="heroTitle">
+    <canvas class="stage-gl" id="ondas" aria-hidden="true"></canvas>
+    <div class="stage-top">
+      <h1 id="heroTitle">Círculos de acordes para guitarra y piano</h1>
+      <div class="duo" role="group" aria-label="Nombre de las notas"><button data-nomenclature="english" type="button">C D E</button><button data-nomenclature="latin" type="button">DO RE MI</button></div>
+    </div>
+    <div class="keyname" id="tonalidad">
+      <div class="keyname-note"><span id="keyNote" data-fit aria-live="polite">C</span></div>
+      <div class="keyname-side">
+        <div class="mode" role="group" aria-label="Tipo de escala"><button data-mode="major" type="button">mayor</button><button data-mode="minor" type="button">menor</button></div>
+        <p id="keySig"></p>
+      </div>
+    </div>
+    <div class="dial" id="rueda" role="group" aria-label="Círculo de las 12 tonalidades, gira o toca para elegir"></div>
+    <div class="bars" id="chordRow" role="group" aria-label="Los siete acordes de la tonalidad"></div>
+  </section>
+
+  <section class="progs is-ink" id="progresiones" data-band="ink" aria-labelledby="progTitle">
+    <h2 id="progTitle" data-open>Progresiones</h2>
+    <div class="prog-list" id="progList"></div>
+  </section>
+
+  <section class="inst is-paper" id="instrumento" data-band="paper" aria-labelledby="circleChordTitle">
+    <div class="inst-head">
+      <div class="inst-name"><h2 id="circleChordTitle" data-fit>C mayor</h2></div>
+      <div class="inst-notes" id="chordNotes" role="group" aria-label="Notas del acorde"></div>
+      <div class="inst-tools"><button class="btn" id="chordPlay" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5Z"/></svg>Escuchar</button><div class="chord-actions" id="chordActions"></div></div>
+    </div>
+    <div class="duo duo-big instrument-tabs" role="group" aria-label="Instrumento"><button class="active" data-instrument="guitar" type="button">Guitarra</button><button data-instrument="piano" type="button">Piano</button></div>
+
+    <div id="guitarPanel">
+      <div class="neck-pick" id="posPick" role="group" aria-label="Posiciones"></div>
+      <div class="neck" id="neck"></div>
+      <div class="neck-foot"><p id="posLabel" aria-live="polite"></p><div class="neck-tools"><button class="btn is-line" id="posPlay" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5Z"/></svg>Rasguear</button><div id="posActions"></div></div></div>
+    </div>
+    <div class="hidden" id="pianoPanel">
+      <div class="visual-top"><div class="duo" role="group" aria-label="Inversión"><button class="active" data-inversion="0" type="button">Fundamental</button><button data-inversion="1" type="button">1.ª inversión</button><button data-inversion="2" type="button">2.ª inversión</button></div><div id="pianoActions"></div></div>
+      <div class="piano-scroll"><div class="piano" id="pianoKeyboard"></div></div>
+      <p class="voicing-note-line sr-only" id="pianoVoicingText"></p>
+    </div>
+  </section>
+</div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script src="circulos.js?v=1" defer></script>
+<script src="gift-ui.js?v=b1" defer></script>
+<script src="chords-library.js?v=b1" defer></script>
+<script src="piano-sound.js?v=b1" defer></script>
+<script src="guitarra.js?v=b1" defer></script>
+<script src="piano-voicing.js?v=b1" defer></script>
+<script src="share.js?v=b1" defer></script>
+<script src="favoritos.js?v=b1" type="module"></script>
+<script src="tutorial.js?v=b1" defer></script>
+<script src="leave-guard.js?v=b1" defer></script>
+</body>
+</html>
