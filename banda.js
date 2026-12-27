@@ -1,10 +1,10 @@
 /* Círculos Music · la banda
    Acompaña una lista de acordes con batería, bajo y guitarra o piano. Todo se calcula en el dispositivo
    y se programa con el reloj del audio, así el ritmo no se mueve aunque la pantalla esté ocupada.
-   acorde = {pc, q}  ·  pc: 0–11 desde DO  ·  q: major | minor | diminished */
+   acorde = {pc, q}  ·  pc: 0–11 desde DO  ·  q: major | minor | diminished | seven */
 (()=>{
 'use strict';
-const IV={major:[0,4,7],minor:[0,3,7],diminished:[0,3,6]};
+const IV={seven:[0,4,7,10],major:[0,4,7],minor:[0,3,7],diminished:[0,3,6]};
 /* Los 16 pasos de un compás: bombo, caja y platillo; b: bajo [paso, volumen, intervalo]; a: pasos del acorde */
 const ESTILOS={
   balada:{n:'Balada',bpm:72,k:[0,10],s:[8],h:[0,2,4,6,8,10,12,14],hv:.16,b:[[0,.9],[10,.6]],arp:true,len:1.6},
@@ -16,7 +16,7 @@ const P=()=>window.CirculosPiano,G=()=>window.CirculosGuitarra;
 let bus=null,busCtx=null,noise=null;
 function mesa(c){
   if(bus&&busCtx===c)return bus;busCtx=c;bus=c.createGain();bus.gain.value=.5;
-  const comp=c.createDynamicsCompressor();comp.threshold.value=-12;comp.ratio.value=4;bus.connect(comp);comp.connect(c.destination);
+  const comp=c.createDynamicsCompressor();comp.threshold.value=-12;comp.ratio.value=4;const fin=c.createGain();fin.gain.value=.82;bus.connect(comp);comp.connect(fin);fin.connect(c.destination);
   noise=c.createBuffer(1,c.sampleRate*.5,c.sampleRate);const d=noise.getChannelData(0);let x=22222;for(let i=0;i<d.length;i++){x=(x*16807)%2147483647;d[i]=x/1073741823.5-1;}
   return bus;
 }
@@ -34,7 +34,7 @@ function bajo(c,midi,t,v,d){
 /* Voces: cada nota del acorde en la zona media, así de un acorde a otro los dedos casi no se mueven */
 const raiz=c=>c.pc<4?48+c.pc:36+c.pc;
 const pianoV=c=>IV[c.q].map(i=>{let m=48+(c.pc+i)%12;while(m<55)m+=12;return m;}).sort((a,b)=>a-b);
-const guitV=(c,power)=>{const r=raiz(c),t=IV[c.q];return power?[r,r+t[2],r+12]:[r,r+t[2],r+12,r+12+t[1],r+12+t[2]];};
+const guitV=(c,power)=>{const r=raiz(c),t=IV[c.q];return power?[r,r+t[2],r+12]:c.q==='seven'?[r,r+7,r+10,r+16,r+19]:[r,r+t[2],r+12,r+12+t[1],r+12+t[2]];};
 function paso(c,E,x,s,t,o){
   const d16=60/o.bpm/4;
   if(o.drums){if(E.k.includes(s))bombo(c,t,.95);if(E.s.includes(s))caja(c,t,E.soft?.55:.6,E.soft);if(E.h.includes(s))plato(c,t,E.hv*(s%4?.65:1));}
@@ -83,5 +83,5 @@ function acorde(x,inst='piano',extra=[]){
   P()?.play([raiz(x),...pianoV(x),...extra],{roll:.02,velocity:.78});
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});document.addEventListener('circulos:audio-reset',()=>{bus=null;stop();});
-window.Banda={ESTILOS,play,stop,set,acorde,get on(){return !!run;}};
+window.Banda={ESTILOS,compas:()=>run?240/run.op.bpm:0,play,stop,set,acorde,get on(){return !!run;}};
 })();
