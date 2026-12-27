@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es" data-base="../">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a1026"><meta name="robots" content="noindex">
+<title>D3 · Círculos Music</title>
+<link rel="icon" href="../nuevo3/icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="base.css?v=2"><link rel="stylesheet" href="anillo.css?v=1">
+<style>
+:root{--bg:#0a1026;--ink:#eef4ff;--on-ink:#0d1430;--dark:#0d1430;--chip:rgba(170,200,255,.14);--panel:rgba(22,31,66,.9);--c1:#ff9bd2;--c2:#a8ccff;--on:#ff9bd2}
+body{background:radial-gradient(75% 50% at 50% 45%,#18245a,transparent 76%),#0a1026}
+</style>
+</head>
+<body>
+<h1 class="sr">Círculos de acordes para guitarra y piano</h1>
+<canvas id="vis" aria-hidden="true"></canvas>
+<button id="menu" type="button"></button>
+<div id="tonal" role="group" aria-label="Tonalidad"></div>
+<div id="actual" aria-live="polite"></div>
+<div id="acordes" role="group" aria-label="Los siete acordes"></div>
+<div id="ver" role="group" aria-label="Ver cómo se toca"></div>
+<script src="motor.js?v=3"></script>
+<script src="anillo.js?v=2"></script>
+<script src="../nuevo3/piano-sound.js"></script>
+<script src="../nuevo3/guitarra.js"></script>
+<script>
+/* Ecualizador de luces: las apagadas dibujan el círculo, el sonido las enciende */
+const col=Mezcla('#6fd0ff','#7da2ff','#a894ff','#ff86cd'),N=72,F=7;
+Anillo((c,s)=>{const L=s.L,r0=L*.635,dr=L*.036;c.lineCap='butt';
+  for(let j=0;j<F;j++){const r=r0+j*dr,h=s.TAU/N/2*.62;c.lineWidth=dr*.58;
+    c.strokeStyle='rgba(150,180,255,.17)';c.beginPath();for(let i=0;i<N;i++){const t=i/N*s.TAU;c.moveTo(Math.cos(t-h)*r,Math.sin(t-h)*r);c.arc(0,0,r,t-h,t+h);}c.stroke();
+    for(let i=0;i<N;i++){const t=i/N*s.TAU,v=s.lim(s.nivel(t)*F*1.45+.45-j);if(v<=0)continue;
+      c.strokeStyle=col(j/(F-1),v*.32);c.lineWidth=dr*1.25;c.beginPath();c.arc(0,0,r,t-h*1.5,t+h*1.5);c.stroke();
+      c.strokeStyle=col(j/(F-1),v);c.lineWidth=dr*.58;c.beginPath();c.arc(0,0,r,t-h,t+h);c.stroke();}}});
+Idea.start();
+</script>
+</body>
+</html>

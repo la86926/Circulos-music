@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es" data-base="../">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#e6f0ff"><meta name="robots" content="noindex">
+<title>D5 · Círculos Music</title>
+<link rel="icon" href="../nuevo3/icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="base.css?v=2"><link rel="stylesheet" href="anillo.css?v=1">
+<style>
+#vis{mix-blend-mode:multiply}body{background:radial-gradient(110% 80% at 50% 45%,#f8fbff,transparent 70%),#e0ecff}
+#actual span{opacity:1}#actual i{font-style:normal}#actual i:nth-of-type(1){color:#0f73cf}#actual i:nth-of-type(2){color:#5a45dc}#actual i:nth-of-type(3){color:#c02a8c}
+</style>
+</head>
+<body>
+<h1 class="sr">Círculos de acordes para guitarra y piano</h1>
+<canvas id="vis" aria-hidden="true"></canvas>
+<button id="menu" type="button"></button>
+<div id="tonal" role="group" aria-label="Tonalidad"></div>
+<div id="actual" aria-live="polite"></div>
+<div id="acordes" role="group" aria-label="Los siete acordes"></div>
+<div id="ver" role="group" aria-label="Ver cómo se toca"></div>
+<script src="motor.js?v=3"></script>
+<script src="anillo.js?v=2"></script>
+<script src="../nuevo3/piano-sound.js"></script>
+<script src="../nuevo3/guitarra.js"></script>
+<script>
+/* Tres aros, tres notas: cada uno vibra como una cuerda y vuelve a ser un círculo */
+const C3=['#3fb0ff','#7d74ff','#ff5fb8'];let am=[0,0,0];
+document.addEventListener('idea:chord',e=>{const n=e.detail.c.notes;document.querySelector('#actual span').innerHTML=n.map(x=>`<i>${x.replace('#','♯').replace(/(.)b/,'$1♭')}</i>`).join('&ensp;');});
+Anillo((c,s)=>{const L=s.L,H=9;c.globalCompositeOperation='multiply';
+  for(let k=0;k<3;k++){const R=L*(.60+k*.072),n=s.ratio[k],A=L*(.010+.072*Math.max(s.vol,s.E*.8));
+    for(let h=0;h<H;h++){const f=(h/(H-1)*2-1),z=A*f*(.8+.2*Math.sin(s.T*(7+k)));c.strokeStyle=C3[k];c.globalAlpha=h===(H-1)/2?1:.42;c.lineWidth=h===(H-1)/2?L*.016:Math.max(1,L*.006);
+      c.beginPath();for(let i=0;i<=240;i++){const t=i/240*s.TAU,r=R+z*Math.sin(n*(t-s.ang)+s.T*.35*(k-1));c.lineTo(Math.cos(t)*r,Math.sin(t)*r);}c.closePath();c.stroke();}}
+  c.globalAlpha=1;c.globalCompositeOperation='source-over';});
+Idea.start();
+</script>
+</body>
+</html>

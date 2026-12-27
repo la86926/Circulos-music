@@ -1,0 +1,14 @@
+/* Muestras D: lo común. --L es la distancia del centro a los nombres de los acordes, siempre un círculo perfecto */
+@font-face{font-family:"Space Grotesk";src:url(fonts/space-grotesk-latin-wght-normal.woff2) format("woff2");font-weight:300 700}
+:root{--font:"Space Grotesk";--bg:#e3eeff;--ink:#0e1838;--on-ink:#fff;--dark:#0e1838;--chip:rgba(255,255,255,.62);--panel:rgba(247,250,255,.88);--c1:#8ab4ff;--c2:#d5ccff;--h2w:700;--on:#1c4fe0;--cy:45dvh;--side:32px;--L:min(50vw - var(--side),27dvh);--t:.6}
+#actual{position:fixed;left:0;right:0;top:var(--cy);transform:translateY(-50%);display:grid;justify-items:center;gap:calc(var(--L)*.035);pointer-events:none}
+#actual strong{font-size:calc(var(--L)*var(--t)*min(1,1.95/var(--n,1)));font-weight:700;letter-spacing:-.07em;line-height:.9;margin-left:-.06em}
+#actual span{font-size:max(15px,var(--L)*.105);font-weight:600;opacity:.78}
+#actual.in strong{animation:in .6s cubic-bezier(.16,1,.3,1)}@keyframes in{from{transform:scale(.8);opacity:0}}
+#acordes button{position:fixed;left:50%;top:var(--cy);width:56px;height:56px;margin:-28px;display:grid;place-items:center;--a:calc(var(--i)*51.4286deg - 90deg);transform:translate(calc(cos(var(--a))*var(--L)),calc(sin(var(--a))*var(--L)));font-size:20px;font-weight:600;transition:color .3s}
+#acordes b{font-weight:inherit;transition:transform .5s cubic-bezier(.34,1.5,.64,1)}
+#acordes .on{color:var(--on)}#acordes .on b{transform:scale(1.3);font-weight:700}
+@media(hover:hover){#acordes button:not(.on):hover b{transform:scale(1.18)}}
+@media(max-width:899px){.with-panel{--h:calc(100dvh - var(--ph,330px) - 72px);--cy:calc(62px + var(--h)/2);--L:min(50vw - var(--side),var(--h)/2 - var(--pad,16px))}#actual,#acordes button{transition:top .6s cubic-bezier(.16,1,.3,1),transform .6s cubic-bezier(.16,1,.3,1),color .3s}}
+@media(min-width:900px){:root{--cy:49.5dvh;--L:min(23vw,34dvh)}#acordes button{width:84px;height:84px;margin:-42px;font-size:clamp(22px,2vw,32px)}
+  #actual,#acordes{transition:translate .7s cubic-bezier(.16,1,.3,1)}.with-panel #actual,.with-panel #acordes{translate:-15vw 0}}

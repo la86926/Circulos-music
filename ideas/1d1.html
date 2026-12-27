@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es" data-base="../">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#e3eeff"><meta name="robots" content="noindex">
+<title>D1 · Círculos Music</title>
+<link rel="icon" href="../nuevo3/icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="base.css?v=2"><link rel="stylesheet" href="anillo.css?v=1">
+<style>
+body{background:radial-gradient(110% 80% at 50% 45%,#f6faff,transparent 70%),#dfebff}
+</style>
+</head>
+<body>
+<h1 class="sr">Círculos de acordes para guitarra y piano</h1>
+<canvas id="vis" aria-hidden="true"></canvas>
+<button id="menu" type="button"></button>
+<div id="tonal" role="group" aria-label="Tonalidad"></div>
+<div id="actual" aria-live="polite"></div>
+<div id="acordes" role="group" aria-label="Los siete acordes"></div>
+<div id="ver" role="group" aria-label="Ver cómo se toca"></div>
+<script src="motor.js?v=3"></script>
+<script src="anillo.js?v=2"></script>
+<script src="../nuevo3/piano-sound.js"></script>
+<script src="../nuevo3/guitarra.js"></script>
+<script>
+const rueda=(...h)=>{const f=Mezcla(...h,h[0]);return(t,a)=>f(((t/6.2831853)%1+1)%1,a);};
+
+/* Barras finas y nítidas sobre un aro continuo */
+const col=rueda('#4f9dff','#5a78ff','#9a84ff','#f06fc4','#9a84ff','#5a78ff'),N=132;
+Anillo((c,s)=>{const R=s.L*.68,w=s.TAU*R/N*.52;
+  for(let i=0;i<N;i++){const t=i/N*s.TAU,v=s.nivel(t),x=Math.cos(t),y=Math.sin(t),a=R+w*1.9,b=a+v*s.L*.205,k=R-w*1.9,m=k-v*s.L*.06;
+    c.lineWidth=w;c.strokeStyle=col(t-s.ang+.9);c.beginPath();c.moveTo(x*a,y*a);c.lineTo(x*b,y*b);c.stroke();
+    c.strokeStyle=col(t-s.ang+.9,.34);c.beginPath();c.moveTo(x*k,y*k);c.lineTo(x*m,y*m);c.stroke();}
+  c.lineWidth=Math.max(1.5,s.L*.011);c.strokeStyle='#0e1838';c.beginPath();c.arc(0,0,R,0,s.TAU);c.stroke();});
+Idea.start();
+</script>
+</body>
+</html>
