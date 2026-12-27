@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light" data-base="../">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#f6f3ee">
+<title>Favoritos · Círculos Music</title>
+<meta name="description" content="Tus acordes guardados de guitarra y piano, en todos tus dispositivos.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Círculos Music">
+<meta property="og:title" content="Favoritos · Círculos Music">
+<meta property="og:description" content="Tus acordes guardados de guitarra y piano, en todos tus dispositivos.">
+<meta property="og:image" content="https://la86926.github.io/Circulos-music/og-image.jpg?v=5">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="logo.svg?v=4" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png?v=4" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/fraunces-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css?v=1">
+<link rel="stylesheet" href="tutorial.css?v=6">
+</head>
+<body>
+<script src="shell.js?v=1"></script>
+<main class="container app-view" id="favView">
+  <section class="page-hero" aria-labelledby="pageTitle">
+    <p class="kicker" data-reveal>Tu cancionero</p>
+    <h1 id="pageTitle" class="display" data-split>Tus <em>favoritos.</em></h1>
+    <p class="lede" data-reveal style="--d:250ms">Los acordes y posiciones que guardaste con el corazón. Con tu ID, en todos tus dispositivos.</p>
+  </section>
+  <section class="panel fav-page fav-list" aria-label="Tus acordes guardados">
+    <div class="fav-inst" id="favTabs" role="tablist" aria-label="Instrumento">
+      <button type="button" role="tab" data-fav-tab="guitar" class="active" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.6 10.4 19.5 4.5M18 3l3 3"/><path d="M11.2 9.6c-1.6-.7-3.5-.3-4.7.9-1 1-1.3 2.3-1 3.5-1.4.3-2.5 1.6-2.5 3.1C3 19 4.6 21 6.9 21c1.5 0 2.8-1.1 3.1-2.5 1.2.3 2.5 0 3.5-1 1.2-1.2 1.6-3.1.9-4.7Z"/><circle cx="9" cy="15" r="1.2"/></svg><span>Guitarra</span><span class="fav-count"></span></button>
+      <button type="button" role="tab" data-fav-tab="piano" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.2"/><path d="M8 12v7M12 12v7M16 12v7"/><path class="fill" d="M6.8 5h2.4v7H6.8zM10.8 5h2.4v7h-2.4zM14.8 5h2.4v7h-2.4z"/></svg><span>Piano</span><span class="fav-count"></span></button>
+    </div>
+    <div class="chord-catalog-grid fav-grid" id="favGrid"></div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script src="piano-sound.js?v=n1" defer></script>
+<script src="chords-library.js?v=n1" defer></script>
+<script src="gift-ui.js?v=n1" defer></script>
+<script src="share.js?v=n1" defer></script>
+<script src="favoritos.js?v=n1" type="module"></script>
+<script src="tutorial.js?v=n1" defer></script>
+<script src="leave-guard.js?v=n1" defer></script>
+</body>
+</html>
