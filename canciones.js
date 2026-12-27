@@ -152,7 +152,7 @@ const completa=()=>{const pp=flow==='crear'?X.partes.map((k,n)=>({l:k==='e'?es()
   toca('p',pp,{loop:flow!=='crear',onBar(c){S.orden=c.x.l;if(S.parte!==c.x.n){S.parte=c.x.n;el.panel.querySelectorAll('.ap-orden>*').forEach((b,j)=>b.classList.toggle('at',j===S.parte));el.panel.querySelector('.ap-orden .at')?.scrollIntoView?.({block:'nearest',inline:'nearest'});}}});};
 const PASOS={
 crear:[
-  nota('Elige una nota','Será el círculo de tu canción. Si recién empiezas en guitarra, SOL es cómodo porque sus cuatro acordes no llevan cejilla.'),
+  nota('Elige una nota',()=>`Será el círculo de tu canción. Si recién empiezas en guitarra, ${note('G')} es cómodo porque sus cuatro acordes no llevan cejilla.`),
   {titulo:()=>`El círculo de ${keyName()}`,texto(){return this.ok?'Eso es el círculo. En la estrofa se repite una y otra vez mientras cantas.':'Son cuatro acordes. Tócalos siguiendo los números y, después del 4, vuelve al 1.';},ver:()=>es(),
     cuerpo(){return digitos(es())+play('p','Escuchar cómo suena');},
     entra(){const me=this;me.ok=false;let k=0;S.orden=es();S.sel=-1;guide(es()[0]);acts.p=()=>{guide(null);toca('p',[{l:es()}],{drums:false});};
