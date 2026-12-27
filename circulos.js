@@ -234,7 +234,7 @@ function renderNeck(animate=true){
   n.barre.style.opacity=show?1:0;
   if(show){const a=idx[0],z=idx[idx.length-1];n.barre.setAttribute('height',n.fy(z)-n.fy(a)+n.GAP*.62);n.barre.style.transform=`translate(${n.NUT+(lo-.5)*n.FW-n.GAP*.31}px,${n.fy(a)-n.GAP*.31}px)`;}
   n.svg.setAttribute('aria-label',`${longName(c)}, posición ${state.pos+1}: trastes de la 1.ª a la 6.ª cuerda ${fr.map(f=>f===null?'no se toca':f).join(', ')}`);
-  el.posLabel.textContent=`Posición ${state.pos+1} de ${entry.p.length}`+(show?`, con cejilla en el traste ${lo}`:lo>3?`, desde el traste ${lo}`:', al inicio del mástil');
+  el.posLabel.textContent=`Posición ${state.pos+1} de ${entry.p.length}`+(show?`, con puente en el traste ${lo}`:lo>3?`, desde el traste ${lo}`:', al inicio del mástil');
   if(el.pick.dataset.id!==entry.id){el.pick.dataset.id=entry.id;el.pick.innerHTML=entry.p.map((q,i)=>{const o=tokens(q).filter(f=>f>0);return `<button type="button" data-p="${i}" aria-label="Posición ${i+1}, traste ${Math.min(...o)}">${i+1}</button>`;}).join('');}
   [...el.pick.children].forEach((x,i)=>{x.classList.toggle('active',i===state.pos);x.setAttribute('aria-pressed',String(i===state.pos));});
 }

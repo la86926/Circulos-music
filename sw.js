@@ -3,7 +3,7 @@
    Páginas: primero la red (siempre lo más nuevo) y, sin conexión, la copia guardada.
    Archivos: la copia guardada al instante y se actualiza en segundo plano. */
 const PREFIX='circulos3'+self.location.pathname.replace(/sw\.js$/,'');       // una copia por sitio: no se borran entre ellos
-const VERSION=PREFIX+'340';
+const VERSION=PREFIX+'350';
 const CORE=[
   './','index.html','canciones.html','acordes.html','favoritos.html','mi-id.html','manifest.webmanifest',
   'app.css','canciones.css','tutorial.css',

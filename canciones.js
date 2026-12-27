@@ -18,9 +18,10 @@ const CAMBIOS={major:[[5,2,3],[3,5],[5,0],[1,5],[3,1,2],[3,0,2],[4]],minor:[[2,5
 const ORDEN=[1,1,2,1,2];
 const PASOS_N=5;
 const nueva=()=>({mode:'major',pc:7,v1:null,v2:null,orden:ORDEN.slice(),letra:'',titulo:'',paso:0});
-const lista4=a=>Array.isArray(a)&&a.length===4&&a.every(i=>Number.isInteger(i)&&i>=0&&i<7)?a:null;
+const MAX=8,SIETE=[0,3,6,2,5,1,4];                                                      // hasta ocho acordes por vuelta · los siete de la rueda, en un orden que suena bien
+const lista=a=>Array.isArray(a)&&a.length>1&&a.length<=MAX&&a.every(i=>Number.isInteger(i)&&i>=0&&i<7)?a:null;
 function limpia(o){const n=nueva();if(!o||typeof o!=='object')return n;
-  if(o.mode==='minor')n.mode='minor';if(Number.isInteger(o.pc)&&o.pc>=0&&o.pc<12)n.pc=o.pc;n.v1=lista4(o.v1);n.v2=lista4(o.v2);
+  if(o.mode==='minor')n.mode='minor';if(Number.isInteger(o.pc)&&o.pc>=0&&o.pc<12)n.pc=o.pc;n.v1=lista(o.v1);n.v2=lista(o.v2);
   if(Array.isArray(o.orden)){const p=o.orden.filter(x=>x===1||x===2).slice(0,12);if(p.length)n.orden=p;}
   if(typeof o.letra==='string')n.letra=o.letra.slice(0,6000);if(typeof o.titulo==='string')n.titulo=o.titulo.slice(0,80);if(Number.isInteger(o.paso)&&o.paso>=0&&o.paso<PASOS_N)n.paso=o.paso;return n;}
 let X=limpia(read('circulos-cancion',null));
@@ -84,7 +85,7 @@ const I={play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13
   down:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13.5l6 6 6-6"/></svg>',up:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M6 10.5l6-6 6 6"/></svg>',x:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>'};
 let acts={},sonando='';
 const play=(id,label,v='')=>{const on=B.on&&sonando===id+v;return `<button type="button" class="ap-play${on?' on':''}" data-a="${id}" data-v="${v}" data-t="${label}">${on?I.stop:I.play}<span>${on?'Parar':label}</span></button>`;};
-const cuadros=(l,{pick=-1,a='slot'}={})=>`<div class="ap-slots" data-l>${[0,1,2,3].map(k=>{const i=l[k],f=i!==undefined;return `<button type="button" data-a="${a}" data-v="${k}" class="${f?'full':''}${k===S.at?' at':''}${k===pick?' pick':''}"${f?` style="--c:var(--n${i})" aria-label="${k+1}, ${say(i)}"`:` aria-label="${k+1}, vacío"`}><small>${k+1}</small>${f?sym(i):''}</button>`;}).join('')}</div>`;
+const cuadros=(l,{pick=-1,mas=false}={})=>`<div class="ap-slots${mas&&l.length<5?' corta':''}" style="--k:${l.length}" data-l>${l.map((i,k)=>`<button type="button" data-a="slot" data-v="${k}" class="full${k===S.at?' at':''}${k===pick?' pick':''}" style="--c:var(--n${i})" aria-label="${k+1}, ${say(i)}"><small>${k+1}</small>${sym(i)}</button>`).join('')}${mas&&l.length<MAX?'<button type="button" class="mas" data-a="suma" aria-label="Sumar un acorde">+</button>':''}</div>`;
 const marca=k=>el.panel.querySelectorAll('[data-l]>button').forEach((b,j)=>b.classList.toggle('at',j===k));
 /* Dónde van los dedos */
 const FAM={major:'mayor',minor:'m',diminished:'dim',seven:'7'};
@@ -111,32 +112,34 @@ const comunes={
 /* ═════════ Los pasos ═════════ */
 const escucha=i=>{sel(i);hear(i);},enVivo=()=>{if(B.on)B.set({lista:v1().map((i,k)=>({...chord(i),k}))});};
 const PASOS=[
-  {n:'Nota',titulo:'Elige una nota',texto:()=>`De ella sale todo el círculo. En guitarra, ${X.mode==='minor'?note('E')+'m':note('G')} es cómodo para empezar porque no lleva cejilla.`,
+  {n:'Nota',titulo:'Elige una nota',texto:()=>`De ella sale todo el círculo. En guitarra, ${X.mode==='minor'?note('E')+'m':note('G')} es de los más fáciles para empezar.`,
     cuerpo:()=>'<div class="seg" id="modo" role="group" aria-label="Mayor o menor"></div><div class="notas" id="notas" role="group" aria-label="Nota"></div>',
     monta(){const f=window.Notas($('notas'),$('modo'),{name:pc=>note(KEYSETS[X.mode].find(k=>PC[k.tonic]===pc).tonic),pick:pc=>pon(pc,X.mode),mode:m=>pon(X.pc,m)});
       const pon=(pc,m)=>{if(m!==X.mode)X.v1=X.v2=null;X.pc=pc;X.mode=m;keep();S.orden=v1();S.sel=0;f(pc,m);el.panel.querySelector('.ap-text').textContent=P().texto();paint();hear(0);};f(X.pc,X.mode);},
     entra(){S.orden=v1();S.sel=0;S.slide=true;onPick=escucha;}},
-  {n:'Círculo',titulo:()=>`El círculo de ${keyName()}`,texto(){return this.ok?'Dale cuatro golpes del pie a cada acorde y repite. Así se acompañan muchas canciones.':'Son cuatro acordes. Tócalos siguiendo los números y, después del 4, vuelve al 1.';},ver:()=>v1(),
-    cuerpo(){return digitos(v1())+play('p','Escuchar cómo suena');},
-    entra(){const me=this;me.ok=false;let k=0;S.orden=v1();S.sel=-1;guide(v1()[0]);acts.p=()=>{guide(null);toca('p',[{l:v1()}],{drums:false});};
-      onPick=i=>{escucha(i);const l=v1();if(i===l[k%4])k++;else if(i===l[0])k=1;else return;S.at=(k-1)%4;marca(S.at);guide(k<5?l[k%4]:null);if(k===5&&!me.ok){me.ok=true;brilla();pinta();}};}},
-  {n:'Cambios',titulo:'Cambia un acorde',texto:()=>S.pick>=0?`En lugar de ${sym(v1()[S.pick])} prueba uno de los marcados en la rueda.`:'Toca uno de los cuatro y la rueda marca los que quedan bien en su lugar.',ver:()=>v1(),
-    cuerpo(){return cuadros(v1(),{pick:S.pick})+`<div class="ap-line">${play('p','Escuchar')}<button type="button" class="ap-soft" data-a="base"${X.v1?'':' disabled'}>Como estaba</button></div>`;},
+  {n:'Círculo',titulo:()=>`El círculo de ${keyName()}`,texto(){return this.ok?'Dale cuatro golpes del pie a cada acorde y repite. Los otros tres vienen en el siguiente paso.':'Los siete acordes de la rueda combinan. Empieza por estos cuatro: tócalos en orden y vuelve al 1.';},ver:()=>base(),
+    cuerpo(){return digitos(base())+play('p','Escuchar cómo suena');},
+    entra(){const me=this,l=base();me.ok=false;let k=0;S.orden=l;S.sel=-1;guide(l[0]);acts.p=()=>{guide(null);toca('p',[{l}],{drums:false});};
+      onPick=i=>{escucha(i);if(i===l[k%4])k++;else if(i===l[0])k=1;else return;S.at=(k-1)%4;marca(S.at);guide(k<5?l[k%4]:null);if(k===5&&!me.ok){me.ok=true;brilla();pinta();}};}},
+  {n:'Cambios',titulo:'Cambia o suma acordes',texto:()=>S.pick>=0?`Toca en la rueda cuál va en lugar de ${sym(v1()[S.pick])}. Los marcados son buena opción.`:'Puedes usar los siete. Toca uno de estos para cambiarlo o + para sumar otro.',ver:()=>v1(),
+    cuerpo(){return cuadros(v1(),{pick:S.pick,mas:true})+play('p','Escuchar')+`<div class="ap-tres"><button type="button" class="ap-soft" data-a="siete"${String(v1())===String(SIETE)?' disabled':''}>Los siete</button><button type="button" class="ap-soft" data-a="quita"${S.pick>=0&&v1().length>2?'':' disabled'}>Quitar</button><button type="button" class="ap-soft" data-a="base"${X.v1?'':' disabled'}>Como estaba</button></div>`;},
     entra(){S.orden=v1();S.vivo=true;
-      const marcas=()=>{S.glow={};if(S.pick<0)return;const l=v1(),a=l[(S.pick+3)%4],b=l[(S.pick+1)%4],c=CAMBIOS[X.mode][l[S.pick]],d=c.filter(x=>x!==a&&x!==b);(d.length?d:c).forEach(x=>{S.glow[x]=1;});};
+      const marcas=()=>{S.glow={};if(S.pick<0)return;const l=v1(),n=l.length,a=l[(S.pick+n-1)%n],b=l[(S.pick+1)%n],c=CAMBIOS[X.mode][l[S.pick]],d=c.filter(x=>x!==a&&x!==b);(d.length?d:c).forEach(x=>{S.glow[x]=1;});};
       const pon=l=>{X.v1=l&&String(l)!==String(base())?l:null;keep();S.orden=v1();marcas();enVivo();paint();pinta();};
       acts.slot=v=>{v=Number(v);S.pick=S.pick===v?-1:v;marcas();if(!B.on){sel(v1()[v]);if(S.pick>=0)hear(v1()[v]);}paint();pinta();};
-      acts.p=()=>toca('p',[{l:v1()}]);acts.base=()=>{S.pick=-1;pon(null);};
+      acts.p=()=>toca('p',[{l:v1()}]);acts.base=()=>{S.pick=-1;pon(null);};acts.siete=()=>{S.pick=-1;pon(SIETE.slice());if(!B.on)acts.p();};
+      acts.quita=()=>{if(S.pick<0||v1().length<3)return;const l=v1().slice();l.splice(S.pick,1);S.pick=-1;if(!B.on)S.sel=l[0];pon(l);};
+      acts.suma=()=>{const l=v1().slice();if(l.length>=MAX)return;const i=SIETE.find(x=>!l.includes(x))??0;l.push(i);S.pick=l.length-1;if(!B.on){S.sel=i;hear(i);}pon(l);};
       onPick=i=>{if(S.pick<0){if(!B.on)escucha(i);return;}const l=v1().slice();l[S.pick]=i;S.sel=i;if(!B.on)hear(i);pon(l);};}},
-  {n:'Otra vuelta',titulo:'Arma otra vuelta',texto:'Para que no suene siempre igual, alterna con una que empiece en otro acorde. Escoge una o toca cuatro en la rueda.',ver:()=>v2(),
+  {n:'Otra vuelta',titulo:'Arma otra vuelta',texto:'Así no suena siempre igual. Escoge una que empiece en otro acorde o arma la tuya tocando la rueda.',ver:()=>v2(),
     cuerpo(){return `${this.mia?cuadros(this.mia):''}<div class="ap-chips">${OTRAS[X.mode].map((l,k)=>{const on=B.on&&sonando==='c'+k;return `<button type="button" data-a="c" data-v="${k}" class="${!this.mia&&String(v2())===String(l)?'si':''}">${on?I.stop:I.play}<b>${l.map(sym).join(' ')}</b></button>`;}).join('')}</div>${play('ec','Escuchar las dos seguidas')}`;},
     entra(){const me=this;me.mia=X.v2&&!OTRAS[X.mode].some(l=>String(l)===String(X.v2))?X.v2.slice():null;S.orden=v2();S.sel=v2()[0];
       acts.c=k=>{const l=OTRAS[X.mode][k];X.v2=l.slice();keep();me.mia=null;S.orden=l;toca('c'+k,[{l}]);paint();};
       acts.ec=()=>toca('ec',[{l:v1()},{l:v2()}],{onBar(c){S.orden=c.x.l;}});
-      acts.slot=v=>{const i=me.mia?.[v];if(i!==undefined&&!B.on)escucha(i);};
-      onPick=i=>{B.stop();escucha(i);if(!me.mia||me.mia.length>3)me.mia=[];me.mia.push(i);S.orden=me.mia.slice();if(me.mia.length===4){X.v2=me.mia.slice();keep();}paint();pinta();};}},
+      acts.slot=v=>{const i=me.mia?.[Number(v)];if(i===undefined)return;B.stop();me.mia.splice(Number(v),1);if(!me.mia.length)me.mia=null;X.v2=lista(me.mia)?me.mia.slice():null;keep();S.orden=me.mia?me.mia.slice():v2();S.sel=S.orden[0];paint();pinta();};
+      onPick=i=>{B.stop();escucha(i);if(!me.mia||me.mia.length>=MAX)me.mia=[];me.mia.push(i);S.orden=me.mia.slice();if(me.mia.length>1){X.v2=me.mia.slice();keep();}paint();pinta();};}},
   {n:'Tu canción',titulo:'',fin:true,ver:()=>v1(),
-    cuerpo(){const fila=n=>`<div class="ap-fila v${n}" data-f="${n}"><i>${n}</i>${vuelta(n).map(i=>`<b>${sym(i)}</b>`).join('')}</div>`;
+    cuerpo(){const fila=n=>`<div class="ap-fila v${n}" data-f="${n}" style="--f:${Math.ceil(vuelta(n).length/4)}"><i>${n}</i>${vuelta(n).map(i=>`<b>${sym(i)}</b>`).join('')}</div>`;
       return `<input id="titulo" class="ap-titulo" type="text" maxlength="80" autocomplete="off" placeholder="Ponle nombre" aria-label="Nombre de la canción" value="${esc(X.titulo)}">
         ${fila(1)}${fila(2)}
         <div class="ap-line"><p class="ap-label">Toca uno para cambiarlo</p><div class="ap-mm"><button type="button" class="mas" data-a="menos" aria-label="Quitar la última"${X.orden.length<2?' disabled':''}>−</button><button type="button" class="mas" data-a="mas" aria-label="Agregar una"${X.orden.length>11?' disabled':''}>+</button></div></div>
