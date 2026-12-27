@@ -38,16 +38,16 @@
         margin:0!important;
         padding:0!important;
         border:0!important;
-        background:#dfe8f5!important;
+        background:var(--key,#ff4d3d)!important;
         overflow:hidden!important;
         cursor:pointer;
       }
       #${PORTAL_ID} .gift-portal-backdrop::before{
         content:"";position:absolute;left:50%;top:50%;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;border-radius:50%;
-        background:conic-gradient(from -15deg,#ff4d3d 0 30deg,#ff8a1f 0 60deg,#ffc21a 0 90deg,#c6db1e 0 120deg,#5fd068 0 150deg,#12c79a 0 180deg,#19c8d6 0 210deg,#3fa9ff 0 240deg,#6e8bff 0 270deg,#9c7bff 0 300deg,#d673f0 0 330deg,#ff6fae 0);
-        animation:giftSpin 90s linear infinite;
+background:repeating-radial-gradient(circle,transparent 0 7vmax,rgba(11,11,13,.09) 7vmax 14vmax);
+        animation:giftBreath 9s ease-in-out infinite alternate;
       }
-      @keyframes giftSpin{to{transform:rotate(1turn)}}
+      @keyframes giftBreath{to{transform:scale(1.06)}}
       @media(prefers-reduced-motion:reduce){#${PORTAL_ID} .gift-portal-backdrop::before{animation:none}}
       #${PORTAL_ID} .gift-portal-card{
         position:relative!important;

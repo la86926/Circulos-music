@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light" data-base="../" data-sec="acordes">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#e2f3e4">
+<title>Acordes · Círculos Music</title>
+<meta name="description" content="Más de 900 acordes de guitarra y piano con todas sus posiciones, que suenan al tocarlas">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Círculos Music">
+<meta property="og:title" content="Acordes · Círculos Music">
+<meta property="og:description" content="Más de 900 acordes de guitarra y piano con todas sus posiciones, que suenan al tocarlas">
+<meta property="og:image" content="https://la86926.github.io/Circulos-music/nuevo3/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css?v=1">
+<link rel="stylesheet" href="tutorial.css?v=1">
+</head>
+<body>
+<script src="shell.js?v=1"></script>
+<main id="contenido">
+<div id="chordsView">
+  <section class="page-hero" aria-labelledby="pageTitle">
+    <h1 id="pageTitle">Acordes</h1>
+    <p class="lede">Busca cualquier acorde de guitarra o piano, mira todas sus formas y escúchalas</p>
+    <p class="library-stats" id="chordLibraryStats"></p>
+    <label class="chord-search" for="chordSearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m21 21-5.4-5.4"/></svg><input id="chordSearch" type="search" autocomplete="off" spellcheck="false" placeholder="Cmaj7, DO menor 7" aria-label="Buscar acorde"></label>
+  </section>
+  <div class="chord-root-scroller" id="chordRootFilters" role="group" aria-label="Filtrar por nota"></div>
+  <section class="page" aria-label="Resultados">
+    <div class="lib-bar">
+      <div><div class="seg lib-inst" role="group" aria-label="Instrumento"><button class="active" type="button" data-library-inst="guitar" aria-pressed="true">Guitarra</button><button type="button" data-library-inst="piano" aria-pressed="false">Piano</button></div>
+      <label class="fam"><span class="sr-only">Familia</span><select class="chord-select" id="chordFamilyFilter"><option value="all">Todas las familias</option></select></label></div>
+      <div><div class="seg chord-notation" role="group" aria-label="Nombre de las notas"><button class="active" data-library-notation="english" type="button">C D E</button><button data-library-notation="latin" type="button">DO RE MI</button></div>
+      <button class="chord-reset" id="chordResetFilters" type="button">Limpiar filtros</button></div>
+    </div>
+    <div class="chord-catalog-grid" id="chordCatalogGrid" aria-live="polite"></div>
+    <div class="chord-empty" id="chordEmpty" hidden><strong>Sin coincidencias</strong><span>Prueba otra nota, familia o búsqueda</span></div>
+    <div style="padding:0 0 clamp(56px,8vw,110px)"><button class="btn is-line chord-load-more" id="chordLoadMore" type="button" hidden>Mostrar más</button></div>
+  </section>
+</div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script src="piano-sound.js?v=c1" defer></script>
+<script src="guitarra.js?v=c1" defer></script>
+<script src="chords-library.js?v=c1" defer></script>
+<script src="gift-ui.js?v=c1" defer></script>
+<script src="share.js?v=c1" defer></script>
+<script src="favoritos.js?v=c1" type="module"></script>
+<script src="tutorial.js?v=c1" defer></script>
+<script src="leave-guard.js?v=c1" defer></script>
+</body>
+</html>
