@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es" data-base="../">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#e9e3ff"><meta name="robots" content="noindex">
+<title>Marea · Círculos Music</title>
+<link rel="icon" href="../nuevo3/icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="base.css?v=2">
+<style>
+@font-face{font-family:"Big Shoulders";src:url(fonts/big-shoulders-latin-wght-normal.woff2) format("woff2");font-weight:100 900}
+:root{--font:"Big Shoulders";--bg:#e9e3ff;--ink:#23174f;--on-ink:#fff;--dark:#23174f;--chip:rgba(255,255,255,.42);--panel:rgba(250,246,255,.84);--c1:#ff8ecb;--c2:#a9cdff;--h2w:800;--menu:52px}
+#tonal .k-name{font-size:25px;font-weight:800}#ver button{font-size:21px;font-weight:800}.p-top h2{font-size:36px}.p-pos button{font-size:20px;font-weight:800}
+#actual{display:none}
+#acordes{position:fixed;left:0;right:0;top:calc(66px + env(safe-area-inset-top));bottom:calc(80px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+#acordes button{flex:1 1 0;min-height:0;display:flex;align-items:center;padding:0 22px;text-align:left;transition:flex-grow .7s cubic-bezier(.16,1,.3,1)}
+#acordes b{display:block;font-size:min(11.6dvh,25vw);font-weight:800;line-height:.8;letter-spacing:-.035em;transform-origin:0 50%;transition:transform .7s cubic-bezier(.16,1,.3,1),opacity .4s;transform:scale(.72);opacity:.82}
+#acordes .on{flex-grow:1.9}#acordes .on b{transform:scale(1.5);opacity:1}
+@media(max-width:899px){.with-panel #acordes{bottom:calc(var(--ph,330px) + 16px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr)}.with-panel #acordes button{padding:0;justify-content:center}.with-panel #acordes b{font-size:min(10.5vw,8dvh);transform:none;transform-origin:50% 50%}.with-panel #acordes .on b{transform:scale(1.14)}}
+@media(min-width:900px){#acordes{flex-direction:row;top:90px;bottom:0;left:0;right:0}#acordes button{align-items:flex-end;justify-content:center;padding:0 0 118px}
+  #acordes b{font-size:min(11.5vw,24dvh);transform-origin:50% 100%;transform:scale(.62)}#acordes .on{flex-grow:2.6}#acordes .on b{transform:scale(1.62)}#tonal .k-name{font-size:32px}#ver button{font-size:23px}
+  @media(hover:hover){#acordes button:not(.on):hover b{transform:scale(.78);opacity:1}}.with-panel #acordes{right:470px}.with-panel #acordes b{transform:scale(.5)}.with-panel #acordes .on b{transform:scale(1.05)}}
+</style>
+</head>
+<body>
+<h1 class="sr">Círculos de acordes para guitarra y piano</h1>
+<canvas id="vis" aria-hidden="true"></canvas>
+<button id="menu" type="button"></button>
+<div id="tonal" role="group" aria-label="Tonalidad"></div>
+<div id="actual" aria-live="polite"></div>
+<div id="acordes" role="group" aria-label="Los siete acordes"></div>
+<div id="ver" role="group" aria-label="Ver cómo se toca"></div>
+<script src="../nuevo3/piano-sound.js"></script>
+<script src="../nuevo3/guitarra.js"></script>
+<script src="motor.js?v=2"></script>
+<script>
+/* Una marea de color: la superficie se pliega sola y cada acorde lanza un oleaje desde donde se toca */
+const cv=document.getElementById('vis'),gl=cv.getContext('webgl',{antialias:false,alpha:false});
+const FS=`precision highp float;uniform vec2 Z;uniform float T,H,P;uniform vec4 W[4];
+float f(vec2 p){float t=T*.12;vec2 q=p;
+ for(int i=1;i<6;i++){float n=float(i);q.x+=.62/n*sin(n*1.25*q.y+t*1.3+n*1.7+P);q.y+=.55/n*cos(n*1.05*q.x-t+n*2.3);}
+ float h=sin(q.x*1.55+q.y*.85)+.32*sin(q.y*2.4-q.x*.6+t);
+ for(int i=0;i<4;i++){float d=length(p-W[i].xy),a=W[i].w;if(a>.003){float s=W[i].z;h+=a*1.1*smoothstep(0.,.5,d)*sin((d-s*1.15)*5.2)*exp(-pow((d-s*1.15)*1.15,2.));}}
+ return h;}
+void main(){float m=min(Z.x,Z.y);vec2 p=(gl_FragCoord.xy-.5*Z)/m*1.55;
+ float e=.012,h=f(p),hx=f(p+vec2(e,0.)),hy=f(p+vec2(0.,e));vec3 n=normalize(vec3((h-hx)/e*.42,(h-hy)/e*.42,1.));
+ vec3 az=vec3(.70,.86,1.),li=vec3(.80,.73,1.),ro=vec3(1.,.83,.91),fu=vec3(1.,.60,.83),bl=vec3(.985,.97,1.);
+ float x=.5+.36*h+.10*p.y+.09*n.x;vec3 c=mix(az,li,smoothstep(.05,.36,x));c=mix(c,ro,smoothstep(.34,.6,x));c=mix(c,fu,smoothstep(.62,.86,x)*.85);c=mix(c,az,smoothstep(.88,1.1,x));
+ vec3 L=normalize(vec3(-.55,.65,.62));float d=dot(n,L),s=pow(max(0.,dot(reflect(-L,n),vec3(0.,0.,1.))),26.);
+ float o=smoothstep(.62,-.25,d);c=mix(c,mix(c*c,vec3(.70,.62,1.),.62),o*.78);c+=.05*smoothstep(.55,1.,d);c=mix(c,bl,min(1.,s*.95));float r=pow(1.-n.z,2.4);c=mix(c,mix(bl,az,.35),r*.45);
+ float g=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);gl_FragColor=vec4(c+(g-.5)*.012,1.);}`;
+if(gl){
+  const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(x));return x;};
+  const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(p);gl.useProgram(p);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const l=gl.getAttribLocation(p,'a');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
+  const u=n=>gl.getUniformLocation(p,n),uZ=u('Z'),uT=u('T'),uP=u('P'),uW=u('W');let T=6,V=1,P=0,Pt=0,w=[],Q=1;
+  const size=()=>{Q=innerWidth*innerHeight>9e5?.75:1;cv.width=Math.round(innerWidth*Q);cv.height=Math.round(innerHeight*Q);gl.viewport(0,0,cv.width,cv.height);};size();addEventListener('resize',size);
+  document.addEventListener('idea:chord',e=>{Pt=e.detail.c.i*.55;});
+  document.addEventListener('idea:hit',e=>{const d=e.detail,b=document.querySelector('#acordes .on').getBoundingClientRect(),x=d.x??b.left+b.width/2,y=d.y??b.top+b.height/2,m=Math.min(innerWidth,innerHeight);if(Idea.reduced.matches)return;w.push({x:(x-innerWidth/2)/m*1.55,y:-(y-innerHeight/2)/m*1.55,t:0,a:d.soft?.5:1});w=w.slice(-4);V=2.6;});
+  const D=new Float32Array(16);Reloj(dt=>{T+=dt*V;V+=(1-V)*Math.min(1,dt*1.3);P+=(Pt-P)*Math.min(1,dt*1.6);D.fill(0);w.forEach(o=>o.t+=dt);w=w.filter(o=>o.t<2.6);w.forEach((o,i)=>D.set([o.x,o.y,o.t*1.2,o.a*Math.min(1,o.t*5)*Math.pow(1-o.t/2.6,1.5)],i*4));
+    gl.uniform2f(uZ,cv.width,cv.height);gl.uniform1f(uT,T);gl.uniform1f(uP,P);gl.uniform4fv(uW,D);gl.drawArrays(gl.TRIANGLES,0,3);});
+}
+Idea.start();
+</script>
+</body>
+</html>

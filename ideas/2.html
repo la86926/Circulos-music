@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es" data-base="../">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#15102f"><meta name="robots" content="noindex">
+<title>Armonía · Círculos Music</title>
+<link rel="icon" href="../nuevo3/icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="base.css?v=2">
+<style>
+@font-face{font-family:"Unbounded";src:url(fonts/unbounded-latin-wght-normal.woff2) format("woff2");font-weight:200 900}
+:root{--font:"Unbounded";--bg:#15102f;--ink:#f2edff;--on-ink:#1b1440;--dark:#1b1440;--chip:rgba(205,190,255,.14);--panel:rgba(38,30,78,.86);--c1:#ff9ad3;--c2:#a9d0ff;--h2w:500;--menu:25px}
+body{background:radial-gradient(70% 46% at 50% 40%,#2c2163,transparent 75%),#15102f}
+#tonal .k-name{font-size:16px;font-weight:500}#ver button{font-size:14px;font-weight:500}.p-top h2{font-size:21px}
+#actual{position:fixed;left:22px;bottom:calc(178px + env(safe-area-inset-bottom));display:flex;align-items:baseline;gap:18px;pointer-events:none}
+#actual strong{font-size:76px;font-weight:400;letter-spacing:-.07em;line-height:.9}
+#actual span{font-size:16px;font-weight:400;opacity:.8}
+#actual.in strong{animation:in .7s cubic-bezier(.16,1,.3,1)}@keyframes in{from{transform:translateY(40%);opacity:0}}
+#acordes{position:fixed;left:8px;right:8px;bottom:calc(88px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(7,1fr)}
+#acordes button{position:relative;height:64px;font-size:clamp(13px,4.1vw,18px);letter-spacing:-.05em;opacity:.66;transition:opacity .3s}
+#acordes b{font-weight:400;display:block;transition:transform .5s cubic-bezier(.34,1.5,.64,1)}
+#acordes button::after{content:"";position:absolute;left:50%;bottom:6px;width:5px;height:5px;margin-left:-2.5px;border-radius:9px;background:var(--c1);transform:scale(0);transition:transform .4s,width .5s cubic-bezier(.16,1,.3,1),margin .5s cubic-bezier(.16,1,.3,1)}
+#acordes .on{opacity:1}#acordes .on b{transform:translateY(-3px) scale(1.18)}#acordes .on::after{transform:none;width:26px;margin-left:-13px}
+@media(hover:hover){#acordes button:hover{opacity:1}}
+@media(max-width:899px){.with-panel #acordes{bottom:calc(var(--ph,330px) + 14px + env(safe-area-inset-bottom))}.with-panel #actual{opacity:0}#acordes{transition:bottom .6s cubic-bezier(.16,1,.3,1)}}
+@media(min-width:900px){#actual{left:56px;bottom:150px;display:grid;gap:20px}#actual strong{font-size:min(15vw,220px);font-weight:300}#actual span{font-size:24px;padding-left:10px}
+  #acordes{left:50%;right:auto;bottom:108px;transform:translateX(-50%);width:min(760px,56vw)}#acordes button{font-size:clamp(20px,1.9vw,28px);height:76px}
+  #acordes{left:auto;right:48px;transform:none;bottom:32px}#ver{left:56px;transform:none}#tonal{left:auto;right:40px;transform:none}#tonal .k-name{font-size:19px}.panel{bottom:134px;right:40px}}
+</style>
+</head>
+<body>
+<h1 class="sr">Círculos de acordes para guitarra y piano</h1>
+<canvas id="vis" aria-hidden="true"></canvas>
+<button id="menu" type="button"></button>
+<div id="tonal" role="group" aria-label="Tonalidad"></div>
+<div id="actual" aria-live="polite"></div>
+<div id="acordes" role="group" aria-label="Los siete acordes"></div>
+<div id="ver" role="group" aria-label="Ver cómo se toca"></div>
+<script src="../nuevo3/piano-sound.js"></script>
+<script src="../nuevo3/guitarra.js"></script>
+<script src="motor.js?v=2"></script>
+<script>
+/* Cada acorde dibuja su figura: tres vibraciones (una por nota) mueven un punto en el espacio */
+const VS=`attribute vec2 a;uniform vec2 C,Z;uniform float R,T,E,W;uniform vec3 N;uniform vec2 G;varying vec4 k;
+void main(){float t=a.x*6.2831853,v=(a.y-.5)*W;
+ vec3 p=vec3(sin(N.x*t+v+T*.10),sin(N.y*t+v*1.7+1.2+T*.07),sin(N.z*t-v*1.3+.6));
+ p*=1.+.10*E*sin(t*N.x+T*9.);p.xy*=mix(1.,.86+.14*p.z,.8);
+ float cy=cos(G.x),sy=sin(G.x),cx=cos(G.y),sx=sin(G.y);
+ p=vec3(p.x*cy+p.z*sy,p.y,-p.x*sy+p.z*cy);p=vec3(p.x,p.y*cx-p.z*sx,p.y*sx+p.z*cx);
+ float d=3.6/(4.6-p.z);vec2 q=C+R*p.xy*d*1.12;gl_Position=vec4(q/Z*2.-1.,0.,1.);
+ float m=a.y;vec3 az=vec3(.56,.82,1.),li=vec3(.78,.66,1.),ro=vec3(1.,.74,.88),fu=vec3(1.,.46,.78);
+ vec3 c=m<.34?mix(az,li,m/.34):m<.7?mix(li,ro,(m-.34)/.36):mix(ro,fu,(m-.7)/.3);
+ float depth=smoothstep(-1.5,1.4,p.z);k=vec4(c,(.045+.125*depth)*(1.+.9*E));}`;
+const FS=`precision mediump float;varying vec4 k;uniform float O;void main(){gl_FragColor=vec4(k.rgb*k.a*O,k.a*O*.6);}`;
+const cv=document.getElementById('vis'),h=Hilos(cv,VS,FS,{filas:64,puntos:1100,claro:false});
+let T=0,E=0,N=[4,5,6],D=[4,5,6],gx=.5,gy=.35,tx=0,ty=0,W=.9;
+document.addEventListener('idea:chord',e=>{D=e.detail.c.ratio.map(x=>x>9?x/2:x);D=e.detail.c.q==='minor'?[5,6,7.5]:D;const i=e.detail.c.i;W=.62+.12*(i%4);});
+document.addEventListener('idea:hit',e=>{E=e.detail.soft?.5:1;});
+addEventListener('pointermove',e=>{tx=(e.clientX/innerWidth-.5)*.9;ty=(e.clientY/innerHeight-.5)*.7;});
+let sx=0;h&&Reloj(dt=>{T+=dt*(1+1.4*E);E*=Math.exp(-dt*1.4);const f=Idea.reduced.matches?1:Math.min(1,dt*2.6);N=N.map((n,i)=>n+(D[i]-n)*f);sx+=dt*(.10+.5*E);gx+=(sx+tx-gx)*Math.min(1,dt*3);gy+=(.3+ty-gy)*Math.min(1,dt*3);
+  const m=innerWidth>=900,pan=document.body.classList.contains('with-panel'),q=h.q,cx=m?(pan?.42:.56)*innerWidth:innerWidth/2,al=(innerHeight-(parseFloat(document.body.style.getPropertyValue('--ph'))||330)-150)/2,cy=m?innerHeight*.46:pan?62+al:innerHeight*.37,R=m?Math.min(innerWidth*.27,innerHeight*.36):Math.min(innerWidth*(pan?.34:.375),pan?al*.92:innerHeight*.25);
+  S.x+=(cx-S.x)*Math.min(1,dt*4);S.y+=(cy-S.y)*Math.min(1,dt*4);S.r+=(R-S.r)*Math.min(1,dt*4);if(!S.ok||Idea.reduced.matches){S.x=cx;S.y=cy;S.r=R;S.ok=1;}
+  h.draw((g,u)=>{g.uniform2f(u('C'),S.x*q,cv.height-S.y*q);g.uniform2f(u('Z'),cv.width,cv.height);g.uniform1f(u('R'),S.r*q);g.uniform1f(u('T'),T);g.uniform1f(u('E'),E);g.uniform1f(u('W'),W);g.uniform3fv(u('N'),N);g.uniform2f(u('G'),gx,gy);g.uniform1f(u('O'),h.q>1?1.15:1.);});});
+var S={x:0,y:0,r:0,ok:0};
+Idea.start();
+</script>
+</body>
+</html>

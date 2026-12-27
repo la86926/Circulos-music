@@ -3,7 +3,7 @@
    tema claro/oscuro, sin zoom, entrada de títulos, aviso breve, modo sin internet e instalar. */
 (()=>{
 'use strict';
-const VERSION='2.0.1-B';
+const VERSION='2.0.2-B';
 const root=document.documentElement,media=matchMedia('(prefers-color-scheme: dark)');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const store={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}}};

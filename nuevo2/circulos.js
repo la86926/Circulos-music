@@ -323,7 +323,7 @@ function renderNeck(animate=true){
     if(f>0){d.g.style.setProperty('--note',color(pc));d.g.classList.toggle('root',pc===c.rootPc);d.t.textContent=nm?note(nm):'';d.t.classList.toggle('long',d.t.textContent.length>2);
       d.g.style.transform=`translate(${n.NUT+(f-.5)*n.FW}px,${n.fy(i)}px) scale(1)`;}
     else d.g.style.transform=`${(d.g.style.transform||'').replace(/scale\([^)]*\)/,'')} scale(0)`;
-    n.left[i].textContent=f===null?'×':f;n.left[i].classList.toggle('off',f===null);
+    n.left[i].textContent=f===null?'×':f===0?'○':'';n.left[i].classList.toggle('off',f===null);
     n.strings[i].classList.toggle('off',f===null);
   });
   const b=/cejilla/i.test(p.l),idx=fr.map((f,i)=>f>0?i:-1).filter(i=>i>=0),show=b&&idx.length>1;

@@ -199,7 +199,7 @@ const STEPS = {
       onEnter: () => { guitarOn(); into('posPick', 'center'); }, tap: { sel: '#posPick button' }, ok: '¡Otra forma de tocarlo!' },
 
     { title: 'Toca las cuerdas',
-      text: 'Cada cuerda suena al tocarla. El número de la izquierda es el traste que se pisa, 0 es cuerda al aire y × no se toca. El punto oscuro marca la tónica.',
+      text: 'Cada cuerda suena al tocarla. A la izquierda, ○ es cuerda al aire y × no se toca. El punto oscuro marca la tónica.',
       ring: '#neck', radius: 20, pad: 4, at: '#neck .n-hit[data-s="3"]',
       onEnter: () => { guitarOn(); into('neck', 'center'); }, tap: { sel: '#neck' }, ok: '¡Suena!' },
 
