@@ -5,9 +5,9 @@
 const PREFIX='circulos3'+self.location.pathname.replace(/sw\.js$/,'');       // una copia por sitio: no se borran entre ellos
 const VERSION=PREFIX+'300';
 const CORE=[
-  './','index.html','acordes.html','favoritos.html','mi-id.html','manifest.webmanifest',
-  'app.css','tutorial.css',
-  'shell.js','anillo.js','circulos.js','chords-library.js','guitarra.js','piano-sound.js','piano-voicing.js',
+  './','index.html','aprende.html','acordes.html','favoritos.html','mi-id.html','manifest.webmanifest',
+  'app.css','aprende.css','tutorial.css',
+  'shell.js','anillo.js','teoria.js','banda.js','aprende.js','circulos.js','chords-library.js','guitarra.js','piano-sound.js','piano-voicing.js',
   'gift-ui.js','share.js','favoritos.js','tutorial.js','leave-guard.js',
   'chords-data.json','regalo-320.webp','regalo-640.webp',
   'fonts/space-grotesk.woff2','fonts/alteraciones.woff2',

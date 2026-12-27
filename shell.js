@@ -30,6 +30,7 @@ const I={
   auto:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 3.4v17.2A8.6 8.6 0 0 0 12 3.4Z" fill="currentColor"/></svg>',
   close:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>',
   circles:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle class="dot" cx="12" cy="12" r="3.4"/></svg>',
+  learn:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7c-1.8-1.6-4.4-2.2-8-2.2V18c3.6 0 6.2.6 8 2.2 1.8-1.6 4.4-2.2 8-2.2V4.8c-3.6 0-6.2.6-8 2.2ZM12 7v13"/></svg>',
   chords:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16M4 5v14M12 5v14M20 5v14"/><circle class="dot" cx="8" cy="12" r="2.6"/><circle class="dot" cx="16" cy="5" r="2.6"/></svg>',
   menu:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h10"/></svg>',
   install:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10.5l5 5 5-5M4 20.5h16"/></svg>'
@@ -37,7 +38,7 @@ const I={
 const THEME={light:[I.sun,'Claro'],dark:[I.moon,'Oscuro'],system:[I.auto,'Auto']};
 
 /* ───────── Cabecera, menú y pie ───────── */
-const SECTIONS=[{href:'index.html',title:'Círculos',icon:I.circles},{href:'acordes.html',title:'Acordes',icon:I.chords}];
+const SECTIONS=[{href:'index.html',title:'Círculos',icon:I.circles},{href:'acordes.html',title:'Acordes',icon:I.chords},{href:'aprende.html',title:'Aprende',icon:I.learn}];
 function buildChrome(){
   if(document.getElementById('appHeader'))return;
   const skip=document.createElement('a');skip.className='skip';skip.href='#contenido';skip.textContent='Saltar al contenido';
@@ -99,7 +100,7 @@ menuBtn.addEventListener('click',()=>toggleMenu(true));
 closeBtn.addEventListener('click',()=>toggleMenu(false));
 backdrop.addEventListener('click',()=>toggleMenu(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('open'))toggleMenu(false);});
-const MENU_ORDER=['index.html','acordes.html','favMenuItem','idMenuItem','convMenuItem','installItem','tuto'];
+const MENU_ORDER=['index.html','aprende.html','acordes.html','favMenuItem','idMenuItem','convMenuItem','installItem','tuto'];
 const menuKey=el=>el.classList.contains('tuto-menu-item')?'tuto':(el.id||el.getAttribute('href')||'');
 function sortMenu(){
   const p=document.querySelector('.app-picker');if(!p)return;
