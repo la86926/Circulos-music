@@ -3,7 +3,7 @@
    sin zoom, aviso breve, modo sin internet e instalar. */
 (()=>{
 'use strict';
-const VERSION='3.0.0';
+const VERSION='3.1.0';
 const root=document.documentElement,media=matchMedia('(prefers-color-scheme: dark)');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const store={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
