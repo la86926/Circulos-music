@@ -48,3 +48,4 @@ html[data-theme=dark] .ap-legend span{color:#fff}
 @media(max-height:700px) and (max-width:899px){.is-learn .sheet{padding:14px 16px 12px}.is-learn .sheet h2{font-size:22px}.ap-text{font-size:15.5px;margin-top:5px}.ap-body{margin-top:10px;gap:7px}.is-learn:not(.panel-side) .ap-foot{bottom:-12px;margin:4px -16px -12px;padding:7px 16px 12px}.ap-play,.ap-two>button:not(.ap-play){height:48px}.ap-slots button{height:50px}}
 @media(max-width:374px){.ap-nums{flex-wrap:wrap}.ap-go .seg button{padding:0 9px;font-size:14px}.ap-go .ap-play{padding-right:12px;gap:8px}.ap-go .ap-play svg{width:32px;height:32px;padding:9px}}
 @media(min-width:1080px){#lessonBtn{font-size:21px}.is-learn .sheet h2{font-size:30px}}
+@media(max-width:374px){.ap-two .ap-play{padding-right:10px;gap:8px;font-size:15px}.ap-two .ap-play svg{width:32px;height:32px;padding:9px}}
